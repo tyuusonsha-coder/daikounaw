@@ -270,6 +270,45 @@ function search(){
   rows = []; shown = 0;
   $("list").innerHTML = ""; $("more").style.display = "none"; $("count").textContent = "";
   $("state").innerHTML = '<div class="msg"><div class="spin"></div>' + esc(cur.area) + '周辺を検索しています…<br><span style="font-size:12px;color:var(--tx3)">初回は10秒ほどかかることがあります</span></div>';
+  var cat = CATS.filter(function(x){ return x.id === cur.cat; })[0];
+  var kw = tokens().map(function(x){ return x.toLowerCase(); });
+  /* まず保存済みデータ（週1回自動更新）を使う。なければ従来どおり検索サーバーへ */
+  loadStatic(cur.area).then(function(d){
+    var els = d.elements.filter(function(e){
+      var t = e.tags || {};
+      if (cat.q) return matchQ(t, cat.q);
+      if (kw.length) return true;
+      return matchQ(t, ALLQ);
+    });
+    if (kw.length && !cat.q){
+      var hit = toRows(els).some(function(r){ return kw.every(function(k){ return r.txt.indexOf(k) >= 0; }); });
+      if (!hit) throw new Error("no hit");
+    }
+    return {elements: els};
+  }).then(function(d){
+    if (my !== seq) return;
+    rows = toRows(d.elements);
+    $("state").innerHTML = "";
+    render();
+  }, function(){
+    if (my === seq) searchLive(my);
+  });
+}
+var ALLQ = [["shop","."],["amenity","^(restaurant|cafe|bar|pub|fast_food|clinic|dentist|pharmacy|bank)$"],["office","."]];
+function matchQ(t, q){
+  return q.some(function(x){ var v = t[x[0]]; return v && t.name && new RegExp(x[1]).test(v); });
+}
+var staticCache = {};
+function loadStatic(area){
+  if (!staticCache[area]){
+    staticCache[area] = fetch("/data/nowpage/" + encodeURIComponent(area) + ".json")
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ if (!d || !d.elements || !d.elements.length) throw new Error("empty"); return d; });
+    staticCache[area].catch(function(){ delete staticCache[area]; });
+  }
+  return staticCache[area];
+}
+function searchLive(my){
   var q = buildQuery(), key = "np2:" + q, cached = null;
   try{
     var c = JSON.parse(localStorage.getItem(key) || "null");

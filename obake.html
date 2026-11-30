@@ -213,11 +213,18 @@ function search(){
   var q = '[out:json][timeout:25];nwr(around:' + a[3] + ',' + a[1] + ',' + a[2] + ')["amenity"="place_of_worship"]["religion"~"^(shinto|buddhist)$"]["name"];out center tags 600;';
   var key = "ob1:" + q, cached = null;
   try{ var c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 30 * 864e5) cached = c.d; }catch(e){}
-  var p = cached ? Promise.resolve(cached) : fetchOverpass(q).then(function(d){
-    var s = (d.elements || []).map(function(x){ var t = x.tags || {}; return {n:t.name, r:t.religion, ad:addr(t), tel:tel(t), web:t.website || t["contact:website"] || "", lat:x.lat || (x.center && x.center.lat), lon:x.lon || (x.center && x.center.lon)}; });
-    try{ localStorage.setItem(key, JSON.stringify({t:Date.now(), d:s})); }catch(e){}
-    return s;
-  });
+  function conv(d){ return (d.elements || []).map(function(x){ var t = x.tags || {}; return {n:t.name, r:t.religion, ad:addr(t), tel:tel(t), web:t.website || t["contact:website"] || "", lat:x.lat || (x.center && x.center.lat), lon:x.lon || (x.center && x.center.lon)}; }); }
+  /* まず保存済みデータ（週1回自動更新）を使う。なければ従来どおり検索サーバーへ */
+  var p = fetch("/data/obake/" + encodeURIComponent(cur.area) + ".json")
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ if (!d || !d.elements) throw new Error("bad"); return conv(d); })
+    .catch(function(){
+      return cached ? cached : fetchOverpass(q).then(function(d){
+        var s = conv(d);
+        try{ localStorage.setItem(key, JSON.stringify({t:Date.now(), d:s})); }catch(e){}
+        return s;
+      });
+    });
   p.then(function(s){
     if (my !== seq) return;
     var seen = {};
