@@ -20,14 +20,14 @@ function pick(file, name) {
 }
 
 async function overpass(q) {
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < 2; round++) {
     for (const url of EP) {
       try {
         const r = await fetch(url, {
           method: "POST",
           body: "data=" + encodeURIComponent(q),
           headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "daikounaw.com places builder" },
-          signal: AbortSignal.timeout(120000),
+          signal: AbortSignal.timeout(60000),
         });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const d = await r.json();
@@ -38,7 +38,7 @@ async function overpass(q) {
         await sleep(5000);
       }
     }
-    await sleep(30000);
+    await sleep(15000);
   }
   throw new Error("all endpoints failed");
 }
@@ -50,6 +50,10 @@ function slim(e) {
   for (const k of Object.keys(t)) if (KEEP.includes(k) || k.startsWith("addr:")) o[k] = t[k];
   const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
   return { lat: lat && +lat.toFixed(5), lon: lon && +lon.toFixed(5), tags: o };
+}
+// 6日以内に取得済みの地域は飛ばす（途中で止まっても次回は続きから）
+function fresh(rel) {
+  try { return Date.now() - JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8")).t < 6 * 864e5; } catch { return false; }
 }
 function save(rel, data) {
   const f = path.join(ROOT, rel);
@@ -66,24 +70,27 @@ const npAreas = pick("nowpage.html", "AREAS").flatMap((g) => g[1]);
 const obAreas = pick("obake.html", "AREAS").flatMap((g) => g[1]);
 
 let fail = 0;
-for (const [name, lat, lon, r] of npAreas) {
-  const at = `(around:${r},${lat},${lon})`;
-  const body = [...clauses.values()].map(([k, re]) => (re === "." ? `nwr${at}["${k}"]["name"];` : `nwr${at}["${k}"~"${re}"]["name"];`)).join("");
-  const q = `[out:json][timeout:90];(${body});out center tags;`;
-  try {
-    const els = await overpass(q);
-    save(`data/nowpage/${name}.json`, { t: Date.now(), elements: els.map(slim) });
-    console.log("nowpage", name, els.length);
-  } catch (e) { fail++; console.log("FAILED nowpage", name, e.message); }
-  await sleep(3000);
-}
+// 小さくて速いお化けを先に取得
 for (const [name, lat, lon, r] of obAreas) {
-  const q = `[out:json][timeout:60];nwr(around:${r},${lat},${lon})["amenity"="place_of_worship"]["religion"~"^(shinto|buddhist)$"]["name"];out center tags;`;
+  if (fresh(`data/obake/${name}.json`)) continue;
+  const q = `[out:json][timeout:55];nwr(around:${r},${lat},${lon})["amenity"="place_of_worship"]["religion"~"^(shinto|buddhist)$"]["name"];out center tags;`;
   try {
     const els = await overpass(q);
     save(`data/obake/${name}.json`, { t: Date.now(), elements: els.map(slim) });
     console.log("obake", name, els.length);
   } catch (e) { fail++; console.log("FAILED obake", name, e.message); }
+  await sleep(3000);
+}
+for (const [name, lat, lon, r] of npAreas) {
+  if (fresh(`data/nowpage/${name}.json`)) continue;
+  const at = `(around:${r},${lat},${lon})`;
+  const body = [...clauses.values()].map(([k, re]) => (re === "." ? `nwr${at}["${k}"]["name"];` : `nwr${at}["${k}"~"${re}"]["name"];`)).join("");
+  const q = `[out:json][timeout:55];(${body});out center tags;`;
+  try {
+    const els = await overpass(q);
+    save(`data/nowpage/${name}.json`, { t: Date.now(), elements: els.map(slim) });
+    console.log("nowpage", name, els.length);
+  } catch (e) { fail++; console.log("FAILED nowpage", name, e.message); }
   await sleep(3000);
 }
 console.log("done, failed:", fail);

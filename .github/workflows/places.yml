@@ -21,11 +21,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/build-places.mjs
-      - name: 変更があれば保存
+      - name: データ取得
+        run: node scripts/build-places.mjs
+        timeout-minutes: 100
+        continue-on-error: true
+      - name: 変更があれば保存（途中まででも保存）
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          mkdir -p data
           git add data
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "ナウページ・お化けのデータを更新"
