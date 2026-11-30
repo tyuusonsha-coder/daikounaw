@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>料金プラン | 代行NOW 運転代行業者向け配車・集客システム</title>
-<meta name="description" content="代行NOWは運転代行業者向けの配車・集客システムです。月額0円のフリープランから。配車ボード、GPS追跡、顧客管理、全国ポータル掲載。福岡の合同会社中尊社が運営。">
+<title>料金 | 代行NOW 運転代行業者向け「呼べる掲示板」 今は手数料・月額0円</title>
+<meta name="description" content="代行NOWは運転代行業者とお客様をつなぐ「呼べる掲示板」です。登録業者が30社になるまで、手数料・月額料金ともに0円。今のうちに登録した業者さまには有料化後も特典があります。運営：合同会社中尊社（福岡）">
 <link rel="canonical" href="https://daikounaw.com/ryoukin.html">
 <meta property="og:site_name" content="代行NOW">
-<meta property="og:title" content="料金プラン | 代行NOW">
-<meta property="og:description" content="運転代行業者向けの配車・集客システム。月額0円から始められます。">
+<meta property="og:title" content="料金 | 代行NOW（今は手数料0円）">
+<meta property="og:description" content="運転代行業者向けの呼べる掲示板。登録業者30社までは手数料・月額0円。">
 <meta property="og:url" content="https://daikounaw.com/ryoukin.html">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -128,20 +128,40 @@ footer{font-size:13px; color:var(--sub); text-align:center; padding:0 0 32px}
   .top nav a{margin-left:12px}
 }
 @media (prefers-reduced-motion:reduce){ .bar .fill{transition:none} }
+
+.badge{display:inline-block;background:var(--lamp);color:var(--lamp-ink);font-weight:700;font-size:14px;padding:2px 12px;border-radius:3px;margin-bottom:12px}
+.free{background:var(--panel);border:2px solid var(--lamp);box-shadow:0 0 28px var(--glow);border-radius:6px;padding:22px 20px;margin:28px 0 8px}
+.free .big{font-size:clamp(34px,9vw,54px);line-height:1.1;margin:0}
+.free ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px dashed var(--line);display:grid;grid-template-columns:repeat(2,1fr);gap:2px 16px}
+.free li{display:flex;gap:8px;font-size:15px}
+.free li::before{content:"○";color:var(--ok);font-weight:700;flex:none}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px 14px 56px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--lamp);color:var(--lamp-ink);font-weight:700;text-align:center;line-height:30px}
+.future{opacity:.92}
+.btn2{display:inline-block;margin-top:12px;color:var(--ink);font-weight:700}
+@media (max-width:520px){.free ul{grid-template-columns:1fr}}
 </style>
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
   "@type":"Product",
-  "name":"代行NOW 配車・集客システム",
-  "description":"運転代行業者向けの配車ボード・GPS追跡・顧客管理・ポータル掲載システム",
+  "name":"代行NOW 呼べる掲示板（運転代行業者向け）",
+  "description":"運転代行業者とお客様をつなぐ掲示板。予約受付・配車ボード・GPS追跡・顧客管理・応援ボード。登録業者30社までは手数料・月額0円。",
   "brand":{"@type":"Brand","name":"代行NOW"},
-  "offers":[
-    {"@type":"Offer","name":"フリー","price":"0","priceCurrency":"JPY"},
-    {"@type":"Offer","name":"スタンダード","price":"5500","priceCurrency":"JPY"},
-    {"@type":"Offer","name":"プロ","price":"16500","priceCurrency":"JPY"}
-  ],
+  "offers":{"@type":"Offer","name":"無料期間（登録業者30社まで）","price":"0","priceCurrency":"JPY"},
   "provider":{"@type":"Organization","name":"合同会社中尊社","telephone":"050-1724-3179"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"本当に無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。登録業者が30社になるまで、月額料金・成約手数料・応援ボードの手数料はすべて0円です。お客様の利用料も無料です。"}},
+    {"@type":"Question","name":"有料になったら勝手に請求されますか？","acceptedAnswer":{"@type":"Answer","text":"されません。有料化の1か月以上前にお知らせし、続けるかどうかを業者さまに選んでいただきます。"}},
+    {"@type":"Question","name":"今のうちに登録すると何か良いことはありますか？","acceptedAnswer":{"@type":"Answer","text":"有料化の前に登録した業者さまは、有料化後も6か月間は無料、導入設定費33,000円もずっと無料です。"}}
+  ]
 }
 </script>
 </head>
@@ -150,12 +170,57 @@ footer{font-size:13px; color:var(--sub); text-align:center; padding:0 0 32px}
 
 <header class="top">
   <a class="logo disp" href="/">代行NOW</a>
-  <nav><a href="#plans">プラン</a><a href="#contact">お問い合わせ</a></nav>
+  <nav><a href="#free">今の料金</a><a href="#tokuten">特典</a><a href="#contact">お問い合わせ</a></nav>
 </header>
 
 <section class="hero">
-  <h1 class="disp">配車も集客も、<br>月0円から。</h1>
-  <p>代行NOWは運転代行業者のためのシステムです。予約の受付、ドライバーへの配車、GPSでの位置確認、お客様の管理までスマホひとつで行えます。</p>
+  <span class="badge">いまは無料期間中</span>
+  <h1 class="disp">手数料0円の<br>「呼べる掲示板」。</h1>
+  <p>代行NOWは、運転代行を呼びたいお客様と、福岡の運転代行業者をつなぐ掲示板です。登録業者が<b>30社</b>になるまで、業者さまもお客様も<b>お金は一切かかりません</b>。</p>
+
+  <div class="free" id="free">
+    <p class="disp big">0円</p>
+    <p style="margin:4px 0 0;color:var(--sub)">月額料金・成約手数料・応援ボード手数料　すべて0円</p>
+    <ul>
+      <li>ポータル掲載</li>
+      <li>お客様からの予約受付</li>
+      <li>配車ボード</li>
+      <li>GPS追跡</li>
+      <li>顧客管理</li>
+      <li>応援ボード（ドライバー募集）</li>
+      <li>ドライバー登録 無制限</li>
+      <li>導入設定のご案内</li>
+    </ul>
+  </div>
+  <p class="note">※ポータル上の表示順は登録の早い順です。上位表示などの有料オプションは無料期間中は受け付けていません。</p>
+</section>
+
+<section id="tokuten">
+  <h2 class="disp">今のうちに登録すると</h2>
+  <div class="fc">
+    <p><b>有料化の前に登録した業者さま（初期登録業者）には、次の特典があります。</b></p>
+    <ul style="margin:10px 0 0;padding-left:1.2em">
+      <li>有料化した後も<b>6か月間は無料</b></li>
+      <li>導入設定費 33,000円が<b>ずっと無料</b></li>
+      <li>ポータルで「初期登録業者」マークを表示</li>
+    </ul>
+  </div>
+  <a class="btn2" href="/touroku.html">→ 無料で業者登録する</a>
+</section>
+
+<section>
+  <h2 class="disp">有料化の流れ</h2>
+  <ol class="steps">
+    <li><b>登録業者が30社になるまで</b><br>すべて無料です。</li>
+    <li><b>30社に達したら、1か月以上前にお知らせ</b><br>サイトとお電話・LINEでご連絡します。勝手に請求されることはありません。</li>
+    <li><b>続けるかどうかは業者さまが選べます</b><br>有料プランに進まない場合も、違約金はありません。</li>
+  </ol>
+  <p class="note">お客様（代行を呼ぶ方）の利用料は、有料化後も無料です。</p>
+</section>
+
+<section class="future">
+  <h2 class="disp">有料化後の予定料金</h2>
+  <p style="margin:0 0 4px;color:var(--sub)">いまは0円です。以下は30社に達したあとの予定で、変わる場合があります。</p>
 
   <div class="calc" aria-live="polite">
     <label for="n">月に何件くらい予約がありますか？</label>
@@ -168,12 +233,8 @@ footer{font-size:13px; color:var(--sub); text-align:center; padding:0 0 32px}
     </div>
     <p class="verdict" id="vd"></p>
   </div>
-</section>
 
-<section id="plans">
-  <h2 class="disp">料金プラン</h2>
-  <div class="plans">
-
+  <div class="plans" style="margin-top:22px">
     <article class="plan">
       <div class="lampbox"><span class="lamp">フリー</span></div>
       <div class="price"><span class="n disp">0</span><span class="u">円／月</span></div>
@@ -184,12 +245,9 @@ footer{font-size:13px; color:var(--sub); text-align:center; padding:0 0 32px}
         <li>応援ボード（確定1名につき330円）</li>
         <li class="x">配車ボード</li>
         <li class="x">GPS追跡・顧客管理</li>
-        <li class="x">自社専用の集客ページ</li>
         <li class="x">ポータル上位表示</li>
       </ul>
-      <p class="for">まず試してみたい方、件数が少ない方に。</p>
     </article>
-
     <article class="plan pick">
       <div class="lampbox"><span class="lamp">スタンダード</span></div>
       <div class="price"><span class="n disp">5,500</span><span class="u">円／月</span></div>
@@ -201,12 +259,9 @@ footer{font-size:13px; color:var(--sub); text-align:center; padding:0 0 32px}
         <li>配車ボード</li>
         <li>GPS追跡・顧客管理</li>
         <li>ドライバー3名まで</li>
-        <li class="x">自社専用の集客ページ</li>
         <li class="x">ポータル上位表示</li>
       </ul>
-      <p class="for">月25件以上の業者さまはこちらがお得です。</p>
     </article>
-
     <article class="plan">
       <div class="lampbox"><span class="lamp">プロ</span></div>
       <div class="price"><span class="n disp">16,500</span><span class="u">円／月</span></div>
@@ -221,50 +276,32 @@ footer{font-size:13px; color:var(--sub); text-align:center; padding:0 0 32px}
         <li>自社専用の集客ページ</li>
         <li>ポータル上位表示</li>
       </ul>
-      <p class="for">月100件以上、複数台で営業する業者さまに。</p>
     </article>
-
   </div>
   <p class="note">表示はすべて税込です。成約手数料は代行NOW経由で予約が成立した件数に対してかかります。</p>
 </section>
 
 <section>
-  <h2 class="disp">初期費用</h2>
-  <div class="tbl"><table>
-    <tr><td>導入設定（スタンダード・プロ）<br><span class="note">配車ボードの設定、ドライバー登録、使い方のご案内</span></td><td class="y">33,000円</td></tr>
-    <tr><td>先着5社さま</td><td class="y">無料</td></tr>
-    <tr><td>フリープラン</td><td class="y">0円</td></tr>
-  </table></div>
-</section>
-
-<section>
-  <h2 class="disp">オプション</h2>
-  <div class="tbl"><table>
-    <tr><td>集客ページ制作代行<br><span class="note">お店の紹介・料金・電話ボタンを載せたページを作成します</span></td><td class="y">55,000円<br><span class="note">買い切り</span></td></tr>
-    <tr><td>ポータル上位表示<br><span class="note">スタンダードプラン向け</span></td><td class="y">3,300円／月</td></tr>
-    <tr><td>ナウページ掲載</td><td class="y">1,100円／月</td></tr>
-  </table></div>
-</section>
-
-<section>
   <h2 class="disp">FC加盟店さまは</h2>
-  <div class="fc"><p>代行なうのFC加盟店さまには、プロプラン相当の機能を追加料金なしでご利用いただけます。</p></div>
+  <div class="fc"><p>代行なうのFC加盟店さまは、有料化後もプロプラン相当の機能を追加料金なしでご利用いただけます。</p></div>
 </section>
 
 <section>
   <h2 class="disp">よくある質問</h2>
-  <details><summary>途中でプランを変えられますか？</summary><p>はい。翌月から変更できます。件数が増えた月だけ上のプランにすることも可能です。</p></details>
-  <details><summary>自社で受けた電話予約にも手数料はかかりますか？</summary><p>かかりません。手数料の対象は代行NOWのサイト経由で成立した予約だけです。</p></details>
-  <details><summary>解約に違約金はありますか？</summary><p>ありません。月末までにご連絡いただければ翌月から停止します。</p></details>
-  <details><summary>応援ボードとは何ですか？</summary><p>人手が足りない夜に、随伴や代行のドライバーを募集できる掲示板です。スタンダード・プロプランは無料、フリープランは確定1名につき330円です。<a href="/ouen.html">応援ボードを見る</a></p></details>
+  <details><summary>本当に無料ですか？</summary><p>はい。登録業者が30社になるまで、月額料金・成約手数料・応援ボードの手数料はすべて0円です。お客様の利用料も無料です。</p></details>
+  <details><summary>有料になったら勝手に請求されますか？</summary><p>されません。有料化の1か月以上前にお知らせし、続けるかどうかを業者さまに選んでいただきます。</p></details>
+  <details><summary>今のうちに登録すると何か良いことはありますか？</summary><p>有料化の前に登録した業者さまは、有料化後も6か月間は無料、導入設定費33,000円もずっと無料です。</p></details>
+  <details><summary>自社で受けた電話予約にも手数料はかかりますか？</summary><p>かかりません。有料化後も、手数料の対象は代行NOWのサイト経由で成立した予約だけです。</p></details>
+  <details><summary>応援ボードとは何ですか？</summary><p>人手が足りない夜に、随伴や代行のドライバーを募集できる掲示板です。無料期間中は手数料なしで使えます。<a href="/ouen.html">応援ボードを見る</a></p></details>
   <details><summary>スマホだけで使えますか？</summary><p>はい。配車ボードもドライバー用画面もスマホのブラウザで動きます。アプリのインストールは不要です。</p></details>
 </section>
 
 <section class="contact" id="contact">
-  <h2 class="disp" style="margin-top:0">導入のご相談</h2>
-  <p>夜間は運転中のため、出られない場合は折り返しご連絡します。</p>
-  <a class="btn" href="tel:05017243179">050-1724-3179 に電話する</a>
-  <p class="small">運営：合同会社中尊社（福岡県那珂川市）</p>
+  <h2 class="disp" style="margin-top:0">無料で登録する</h2>
+  <p>登録は1分で終わります。夜間は運転中のため、お電話に出られない場合は折り返しご連絡します。</p>
+  <a class="btn" href="/touroku.html">業者登録（無料）</a>
+  <p style="margin:16px 0 0"><a href="tel:05017243179">050-1724-3179 に電話する</a></p>
+  <p class="small">運営：合同会社中尊社（福岡県那珂川市）<br>料金は事前にお知らせのうえ変更することがあります。</p>
 </section>
 
 </div>
@@ -291,7 +328,7 @@ footer{font-size:13px; color:var(--sub); text-align:center; padding:0 0 32px}
       b.querySelector(".yen").textContent=yen(c);
       b.classList.toggle("best",i===best);
     });
-    vd.textContent="月"+n+"件なら、"+plans[best].name+"がいちばんお得です（月"+yen(min)+"）。";
+    vd.textContent="有料化後、月"+n+"件なら"+plans[best].name+"がお得です（月"+yen(min)+"）。いまは0円です。";
   }
   r.addEventListener("input",draw);
   draw();
