@@ -15,22 +15,28 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: データ取得
-        run: node scripts/build-places.mjs
-        timeout-minutes: 100
-        continue-on-error: true
-      - name: 変更があれば保存（途中まででも保存）
-        if: always()
+      - name: osmium を入れる
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: 九州の地図データをダウンロード（OpenStreetMap / Geofabrik）
+        run: curl -fsSL --retry 3 -o /tmp/kyushu.osm.pbf https://download.geofabrik.de/asia/japan/kyushu-latest.osm.pbf && ls -lh /tmp/kyushu.osm.pbf
+      - name: 福岡県周辺を切り出して変換
+        run: |
+          osmium extract -b 129.9,32.95,131.3,34.05 /tmp/kyushu.osm.pbf -o /tmp/fukuoka.osm.pbf -O
+          osmium tags-filter /tmp/fukuoka.osm.pbf nwr/name -o /tmp/named.osm.pbf -O
+          osmium export /tmp/named.osm.pbf -f geojsonseq -o /tmp/places.geojsonseq -O --add-unique-id=type_id
+          ls -lh /tmp/places.geojsonseq
+      - name: 地域ごとのデータを作成
+        run: node scripts/build-places.mjs /tmp/places.geojsonseq
+      - name: 変更があれば保存
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          mkdir -p data
           git add data
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "ナウページ・お化けのデータを更新"
