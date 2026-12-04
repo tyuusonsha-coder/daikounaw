@@ -108,7 +108,7 @@ const ld = (o) => `<script type="application/ld+json">\n${JSON.stringify(o)}\n</
 const crumbs = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) });
 
-function page({ file, title, desc, lds, body }) {
+function page({ file, title, desc, lds, body, back = ["nowpage.html", "← ナウページ"], brand = "ナウ<span>ページ</span>　運転代行の電話帳" }) {
   const url = "https://daikounaw.com/" + file;
   const html = `<!DOCTYPE html>
 <html lang="ja">
@@ -129,8 +129,8 @@ ${lds.map(ld).join("")}<style>${CSS}</style>
 <body>
 <div class="wrap">
 <div class="top">
-  <a class="back" href="nowpage.html">← ナウページ</a>
-  <div class="brand">ナウ<span>ページ</span>　運転代行の電話帳</div>
+  <a class="back" href="${back[0]}">${back[1]}</a>
+  <div class="brand">${brand}</div>
 </div>
 ${body}
 </div>
@@ -238,14 +238,103 @@ ${FOOT}`,
   });
 }
 
+// ---------- 求人ナウ ----------
+const KCSS = `.job{background:var(--panel);border:2px solid var(--green);border-radius:14px;padding:14px 16px;margin:12px 16px 4px}
+.job .h{font-size:11px;font-weight:900;color:var(--green);letter-spacing:.06em}
+.job .t{font-size:17px;font-weight:900;margin:4px 0}
+.job p{font-size:12.5px;color:var(--tx2);font-weight:700;line-height:1.7}
+.job a{display:block;text-align:center;margin-top:10px;background:var(--green);color:#04120a;font-weight:900;text-decoration:none;border-radius:10px;padding:12px}
+.srcs{display:flex;gap:8px;padding:6px 16px 4px}
+.srcs a{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:800;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 6px;color:var(--tx)}`;
+const OWN_AREAS = new Set(["fukuoka-chuo","fukuoka-hakata","fukuoka-higashi","fukuoka-minami","fukuoka-sawara","fukuoka-jonan","fukuoka-nishi","nakagawa","kasuga","onojo","dazaifu","chikushino"]);
+const JOB = `<div class="job"><div class="h">PR　ドライバー募集中</div><div class="t">代行なう運転代行</div>
+<p>夜21時〜翌6時・副業OK。普通免許で随伴車からスタート、二種免許は取得支援あり。完全歩合（純利益の40%）・業務委託。福岡市・福岡市近郊。</p>
+<a href="saiyo.html">募集要項を見る</a></div>`;
+const indeed = (q, l) => "https://jp.indeed.com/jobs?q=" + encodeURIComponent(q) + "&l=" + encodeURIComponent(l);
+const hw = (q) => g(q + " ハローワーク 求人");
+const kcard = (r) => `<div class="co"><div class="nm">${esc(r.name)}</div>
+<div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号</div>
+<div class="acts"><a href="${g(r.name + " " + short(r.area) + " 求人")}" target="_blank" rel="noopener">この会社の求人を探す</a><a href="${g(r.name + " " + short(r.area) + " 運転代行")}" target="_blank" rel="noopener">会社を調べる</a></div></div>`;
+const kChips = (cur) => REGIONS.map((rg) => {
+  const as = AREAS.filter((a) => a.region === rg);
+  return `<h3 style="font-size:13px;color:var(--tx2);margin:14px 0 4px">${rg}</h3><div class="chips">` +
+    as.map((a) => `<a href="kyujin-${a.slug}.html"${a.slug === cur ? ' class="on"' : ""}>${esc(short(a.name))}<b>${a.list.length}</b></a>`).join("") + "</div>";
+}).join("");
+const KFOOT = `<div class="info">
+  <h2>求人を載せたい事業者の方へ（無料）</h2>
+  <p>運転代行ドライバー・随伴ドライバー・配車係などの求人を、求人ナウに無料で掲載できます。LINEで募集内容をお送りください。</p>
+  <a class="cta" href="https://line.me/R/ti/p/@521tfdpi" target="_blank" rel="noopener">LINEで求人を載せる</a>
+</div>
+<div class="note">会社の一覧は、福岡県警察「福岡県公安委員会認定 自動車運転代行業者一覧」（${ASOF}現在）をもとにしています。各社が求人を出しているとは限りません。応募の前に、条件を各社へご確認ください。<br>運営：代行NOW（daikounaw.com）</div>`;
+const KTOP = (back) => `<style>${KCSS}</style>`;
+const kHub = "kyujin.html";
+page({
+  file: kHub,
+  title: `求人ナウ｜福岡県の運転代行ドライバー求人を市町村から探す｜代行NOW`,
+  desc: `運転代行ドライバー・随伴ドライバーの求人を、福岡県の市町村から探せる「求人ナウ」。公安委員会認定の運転代行会社${total}社を${AREAS.length}地域に分けて掲載。夜だけ・副業の仕事探しに。`,
+  lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["求人ナウ", "https://daikounaw.com/" + kHub]]),
+    { "@context": "https://schema.org", "@type": "ItemList", name: "求人ナウ 福岡県版",
+      itemListElement: AREAS.map((a, i) => ({ "@type": "ListItem", position: i + 1, name: `${a.name}の運転代行ドライバー求人`, url: `https://daikounaw.com/kyujin-${a.slug}.html` })) }],
+  back: ["index.html", "← 代行NOW"], brand: "求人<span style=\"color:var(--green)\">ナウ</span>",
+  body: `${KTOP()}<div class="crumb"><a href="index.html">代行NOW</a> ＞ 求人ナウ</div>
+<div class="cover" style="background:var(--green);box-shadow:inset 8px 0 0 #1e9a58">
+  <div class="ed">福岡県版　${ASOF}現在</div>
+  <h1 class="sm">求人ナウ</h1>
+  <p>運転代行ドライバー・随伴ドライバーの仕事を、福岡県の市町村から探せます。運転代行会社 <b>${total}社</b> を掲載。</p>
+</div>
+${JOB}
+<div class="sec"><h2>まとめて探す</h2></div>
+<div class="srcs"><a href="${indeed("運転代行", "福岡県")}" target="_blank" rel="noopener">Indeedで探す</a><a href="${hw("運転代行 福岡県")}" target="_blank" rel="noopener">ハローワーク求人</a></div>
+<div class="sec">
+<h2>市町村から探す</h2>
+${kChips("")}
+<h2>運転代行の仕事とは</h2>
+<p>お酒を飲んだお客様の車を運転して自宅まで送る「代行運転」と、その車を後ろから追いかけて運転者を乗せて帰る「随伴車」の2つの役割があります。お客様の車を運転するには普通第二種免許が必要で、随伴車は普通免許で運転できます。夜の時間帯の仕事が中心です。</p>
+<p>運転代行会社の一覧は<a href="denwacho.html">運転代行の電話帳</a>でも見られます。</p>
+</div>
+${KFOOT}`,
+});
+for (const a of AREAS) {
+  const file = `kyujin-${a.slug}.html`;
+  const n = a.list.length, nm = short(a.name);
+  const sameRegion = AREAS.filter((x) => x.region === a.region && x !== a).slice(0, 14);
+  const list = a.list.filter((r) => r.nintei !== OWN.nintei);
+  page({
+    file,
+    title: `${a.name}の運転代行ドライバー求人｜求人ナウ`,
+    desc: `${a.name}で運転代行ドライバー・随伴ドライバーの仕事を探すなら求人ナウ。${a.name}に営業所がある運転代行会社${n}社と、求人サイトでの探し方をまとめました。`,
+    lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["求人ナウ", "https://daikounaw.com/" + kHub], [a.name, "https://daikounaw.com/" + file]])],
+    back: [kHub, "← 求人ナウ"], brand: "求人<span style=\"color:var(--green)\">ナウ</span>",
+    body: `${KTOP()}<div class="crumb"><a href="${kHub}">求人ナウ</a> ＞ ${esc(a.name)}</div>
+<div class="cover" style="background:var(--green);box-shadow:inset 8px 0 0 #1e9a58">
+  <div class="ed">求人ナウ　福岡県版</div>
+  <h1 class="sm">${esc(a.name)}の<br>運転代行の求人</h1>
+  <p>${esc(a.name)}に営業所がある運転代行会社 <b>${n}社</b>。夜だけ・副業の仕事探しに。</p>
+</div>
+${OWN_AREAS.has(a.slug) ? JOB : ""}
+<div class="sec"><h2>${esc(nm)}の求人をまとめて探す</h2></div>
+<div class="srcs"><a href="${indeed("運転代行", a.name.replace(/^.+郡/, ""))}" target="_blank" rel="noopener">Indeedで探す</a><a href="${hw("運転代行 " + nm)}" target="_blank" rel="noopener">ハローワーク求人</a></div>
+<div class="sec"><h2>${esc(nm)}の運転代行会社</h2></div>
+${list.map(kcard).join("\n")}
+<div class="sec">
+<h2>${esc(a.region)}のほかの地域</h2>
+<div class="chips">${sameRegion.map((x) => `<a href="kyujin-${x.slug}.html">${esc(short(x.name))}<b>${x.list.length}</b></a>`).join("")}</div>
+<p><a href="${kHub}">福岡県のすべての地域を見る ›</a>　<a href="denwacho-${a.slug}.html">${esc(nm)}の運転代行の電話帳 ›</a></p>
+</div>
+${KFOOT}`,
+  });
+}
+
 // 古い地域ページを消す
 const keep = new Set([hubFile, ...AREAS.map((a) => `denwacho-${a.slug}.html`)]);
+const keepK = new Set([kHub, ...AREAS.map((a) => `kyujin-${a.slug}.html`)]);
 for (const f of fs.readdirSync(ROOT)) if (/^denwacho.*\.html$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(ROOT, f));
+for (const f of fs.readdirSync(ROOT)) if (/^kyujin.*\.html$/.test(f) && !keepK.has(f)) fs.unlinkSync(path.join(ROOT, f));
 
 // サイトマップ
 const smPath = path.join(ROOT, "sitemap.xml");
 let sm = fs.readFileSync(smPath, "utf8").replace(/\s*<!-- denwacho -->[\s\S]*?<!-- \/denwacho -->/, "");
-const add = "\n  <!-- denwacho -->\n" + [...keep].map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${f === hubFile ? "0.9" : "0.6"}</priority>\n  </url>`).join("\n") + "\n  <!-- /denwacho -->\n";
+const add = "\n  <!-- denwacho -->\n" + [...keep, ...keepK].map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${f === hubFile || f === kHub ? "0.9" : "0.6"}</priority>\n  </url>`).join("\n") + "\n  <!-- /denwacho -->\n";
 sm = sm.replace(/\s*<\/urlset>\s*$/, add + "</urlset>\n");
 fs.writeFileSync(smPath, sm);
 console.log(`${rows.length}社 / ${AREAS.length}地域 / ${ASOF}` + (extra ? ` / ローマ字未設定 ${extra}地域` : ""));
