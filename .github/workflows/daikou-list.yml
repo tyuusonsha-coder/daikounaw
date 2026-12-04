@@ -1,0 +1,51 @@
+name: 運転代行の電話帳データ更新
+
+on:
+  schedule:
+    - cron: "43 18 1 * *"   # 毎月2日 3:43（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daikou-list
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: poppler を入れる
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: 福岡県警察の認定業者一覧（PDF）をダウンロード
+        run: |
+          mkdir -p data/daikou/raw
+          BASE="https://www.police.pref.fukuoka.jp/data/open/cnt/3/8/1"
+          OK=""
+          for v in R9.3 R8.12 R8.11 R8.10 R8.9 R8.8 R8.6 R8.3 R7.12; do
+            if curl -fsSL --retry 2 -A "Mozilla/5.0" -o /tmp/fukuoka.pdf "$BASE/daikougyousha$v.pdf"; then
+              if head -c 4 /tmp/fukuoka.pdf | grep -q "%PDF"; then OK="$v"; break; fi
+            fi
+          done
+          if [ -z "$OK" ]; then echo "PDFが見つかりません"; exit 1; fi
+          echo "取得: $OK"
+          pdftotext -layout /tmp/fukuoka.pdf data/daikou/raw/fukuoka.txt
+          echo "$BASE/daikougyousha$OK.pdf" > data/daikou/raw/fukuoka.source
+          wc -l data/daikou/raw/fukuoka.txt
+      - name: 一覧データを作成
+        run: if [ -f scripts/build-daikou.mjs ]; then node scripts/build-daikou.mjs; fi
+      - name: 変更があれば保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/daikou
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "運転代行の電話帳データを更新"
+          git pull --rebase
+          git push
