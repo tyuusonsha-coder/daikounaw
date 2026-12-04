@@ -63,7 +63,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -A data/daikou denwacho*.html kyujin*.html sitemap.xml
+          git add -A data/daikou denwacho*.html kyujin*.html fcnow*.html sitemap.xml
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "運転代行の電話帳データを更新"
           git pull --rebase

@@ -325,16 +325,114 @@ ${KFOOT}`,
   });
 }
 
+// ---------- FCナウ ----------
+const PREFS = [["hokkaido","北海道"],["aomori","青森県"],["iwate","岩手県"],["miyagi","宮城県"],["akita","秋田県"],["yamagata","山形県"],["fukushima","福島県"],
+["ibaraki","茨城県"],["tochigi","栃木県"],["gunma","群馬県"],["saitama","埼玉県"],["chiba","千葉県"],["tokyo","東京都"],["kanagawa","神奈川県"],
+["niigata","新潟県"],["toyama","富山県"],["ishikawa","石川県"],["fukui","福井県"],["yamanashi","山梨県"],["nagano","長野県"],["gifu","岐阜県"],["shizuoka","静岡県"],["aichi","愛知県"],
+["mie","三重県"],["shiga","滋賀県"],["kyoto","京都府"],["osaka","大阪府"],["hyogo","兵庫県"],["nara","奈良県"],["wakayama","和歌山県"],
+["tottori","鳥取県"],["shimane","島根県"],["okayama","岡山県"],["hiroshima","広島県"],["yamaguchi","山口県"],
+["tokushima","徳島県"],["kagawa","香川県"],["ehime","愛媛県"],["kochi","高知県"],
+["fukuoka","福岡県"],["saga","佐賀県"],["nagasaki","長崎県"],["kumamoto","熊本県"],["oita","大分県"],["miyazaki","宮崎県"],["kagoshima","鹿児島県"],["okinawa","沖縄県"]];
+const PREF_REGION = (i) => i === 0 ? "北海道" : i < 7 ? "東北" : i < 14 ? "関東" : i < 23 ? "中部" : i < 30 ? "近畿" : i < 35 ? "中国" : i < 39 ? "四国" : "九州・沖縄";
+const NEAR = new Set(["fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","yamaguchi"]);
+const FCSS = `.cond{margin:8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cond div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
+.cond div:last-child{border-bottom:0}
+.cond span{color:var(--tx2);font-weight:800}
+.cond b{font-weight:900;text-align:right}
+.cond b.y{color:#c9b8ff;font-size:16px}
+.big80{margin:12px 16px 4px;text-align:center;background:var(--panel);border:2px solid #c9b8ff;border-radius:16px;padding:16px}
+.big80 .n{font-size:46px;font-weight:900;color:#c9b8ff;line-height:1.1}
+.big80 .n small{font-size:16px}
+.big80 p{font-size:12.5px;color:var(--tx2);font-weight:700}`;
+const FCOV = "background:#c9b8ff;box-shadow:inset 8px 0 0 #a58ef5";
+const FBR = { back: ["fcnow.html", "← FCナウ"], brand: 'FC<span style="color:#c9b8ff">ナウ</span>' };
+const COND = `<div class="big80"><div class="n">80<small>%</small></div><p>純利益の80%が加盟店の取り分です（本部へのロイヤリティは20%）</p></div>
+<div class="cond">
+<div><span>加盟金</span><b>300,000円</b></div>
+<div><span>保証金</span><b>200,000円<br><small style="color:var(--tx2)">契約終了時に清算のうえ返金</small></b></div>
+<div><span>開業時のご負担</span><b>合計 500,000円</b></div>
+<div><span>加盟店の取り分</span><b class="y">純利益の80%</b></div>
+<div><span>ロイヤリティ</span><b>純利益の20%</b></div>
+<div><span>契約期間</span><b>1ヶ月（以降は自動更新）</b></div>
+<div><span>必要なもの</span><b>随伴用の車両・ドライバー</b></div>
+</div>`;
+const FCFOOT = `<div class="sec">
+<h2>加盟店ごとに必要なこと</h2>
+<p>運転代行業を営むには、営業所を管轄する都道府県公安委員会の認定が必要です。お客様の車を運転するドライバーには普通第二種免許、代行中の事故に備えた保険への加入も必要です。くわしくは<a href="guide.html">運転代行の比較ガイド</a>をご覧ください。</p>
+<h2>加盟までの流れ</h2>
+<p>1. LINEか電話で「FCに興味がある」とご連絡 → 2. 面談・説明 → 3. 契約 → 4. 研修・準備 → 5. 開業</p>
+<p style="font-size:12px;color:var(--tx3)">※ 収益は地域や運営によって変わります。具体的な見込みや契約の内容は、契約前に面談でご説明します。</p>
+</div>
+<div class="info">
+  <h2>まずは話を聞いてみませんか</h2>
+  <p>本部：代行なう（福岡県那珂川市）　電話 050-1724-3179</p>
+  <a class="cta" href="https://line.me/R/ti/p/@521tfdpi" target="_blank" rel="noopener">LINEで相談する</a>
+  <a class="cta" style="margin-top:8px;background:#c9b8ff;color:#141008" href="tel:050-1724-3179">電話で相談する</a>
+</div>`;
+const prefChips = (cur) => ["北海道","東北","関東","中部","近畿","中国","四国","九州・沖縄"].map((rg) =>
+  `<h3 style="font-size:13px;color:var(--tx2);margin:14px 0 4px">${rg}</h3><div class="chips">` +
+  PREFS.filter((p, i) => PREF_REGION(i) === rg).map(([sl, nm]) => `<a href="fcnow-${sl}.html"${sl === cur ? ' class="on"' : ""}>${nm}</a>`).join("") + "</div>").join("");
+const fcAreaChips = (cur) => REGIONS.map((rg) => `<h3 style="font-size:13px;color:var(--tx2);margin:14px 0 4px">${rg}</h3><div class="chips">` +
+  AREAS.filter((a) => a.region === rg).map((a) => `<a href="fcnow-fukuoka-${a.slug}.html"${a.slug === cur ? ' class="on"' : ""}>${esc(short(a.name))}</a>`).join("") + "</div>").join("");
+const fcHub = "fcnow.html";
+page({ file: fcHub, ...FBR, back: ["index.html", "← 代行NOW"],
+  title: "FCナウ｜運転代行のフランチャイズ 純利益の80%が加盟店に｜代行なう",
+  desc: "運転代行「代行なう」のフランチャイズ募集。純利益の80%が加盟店の取り分（ロイヤリティ20%）。加盟金300,000円・保証金200,000円。全国の都道府県・福岡県の市町村から募集エリアを探せます。",
+  lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["FCナウ", "https://daikounaw.com/" + fcHub]])],
+  body: `<style>${FCSS}</style><div class="crumb"><a href="index.html">代行NOW</a> ＞ FCナウ</div>
+<div class="cover" style="${FCOV}"><div class="ed">FRANCHISE OWNER 募集</div><h1 class="sm">FCナウ</h1>
+<p>運転代行「代行なう」を、あなたの街で。配車アプリ・集客の仕組みごと使って独立できます。</p></div>
+${COND}
+<div class="sec"><h2>都道府県から探す</h2>${prefChips("")}
+<h2>福岡県の市町村から探す</h2>${fcAreaChips("")}
+<p><a href="fc.html">フランチャイズの詳しい説明 ›</a></p></div>
+${FCFOOT}` });
+PREFS.forEach(([sl, nm], i) => {
+  const file = `fcnow-${sl}.html`;
+  const near = NEAR.has(sl);
+  page({ file, ...FBR,
+    title: `${nm}で運転代行のフランチャイズ・独立開業｜FCナウ`,
+    desc: `${nm}で運転代行を独立開業したい方へ。代行なうのFCは純利益の80%が加盟店の取り分。加盟金300,000円・保証金200,000円。${near ? "九州・近県は重点募集エリアです。" : "全国から相談を受け付けています。"}`,
+    lds: [crumbs([["FCナウ", "https://daikounaw.com/" + fcHub], [nm, "https://daikounaw.com/" + file]])],
+    body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">FCナウ</a> ＞ ${nm}</div>
+<div class="cover" style="${FCOV}"><div class="ed">FCナウ　${PREF_REGION(i)}</div><h1 class="sm">${nm}で<br>運転代行を開業</h1>
+<p>${near ? `${nm}は、本部（福岡県那珂川市）から近い重点募集エリアです。` : `${nm}での開業も、まずはご相談ください。本部は福岡県那珂川市です。`}</p></div>
+${COND}
+<div class="sec">${sl === "fukuoka" ? `<h2>福岡県の市町村から探す</h2>${fcAreaChips("")}` : ""}<h2>ほかの都道府県</h2>${prefChips(sl)}</div>
+${FCFOOT}` });
+});
+for (const a of AREAS) {
+  const file = `fcnow-fukuoka-${a.slug}.html`;
+  const nm = short(a.name), n = a.list.length;
+  page({ file, ...FBR,
+    title: `${a.name}で運転代行のフランチャイズ・独立開業｜FCナウ`,
+    desc: `${a.name}で運転代行を開業したい方へ。代行なうのFCは純利益の80%が加盟店の取り分。加盟金300,000円・保証金200,000円。${a.name}に営業所がある認定業者は${n}社（${ASOF}現在）。`,
+    lds: [crumbs([["FCナウ", "https://daikounaw.com/" + fcHub], ["福岡県", "https://daikounaw.com/fcnow-fukuoka.html"], [a.name, "https://daikounaw.com/" + file]])],
+    body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">FCナウ</a> ＞ <a href="fcnow-fukuoka.html">福岡県</a> ＞ ${esc(a.name)}</div>
+<div class="cover" style="${FCOV}"><div class="ed">FCナウ　福岡県 ${esc(a.region)}</div><h1 class="sm">${esc(a.name)}で<br>運転代行を開業</h1>
+<p>${esc(a.name)}で「代行なう」の看板を掲げませんか。配車アプリと集客の仕組みを、そのまま使えます。</p></div>
+${COND}
+<div class="sec">
+<h2>${esc(nm)}の運転代行の状況</h2>
+<p>${esc(a.name)}に営業所がある公安委員会認定の運転代行業者は <b>${n}社</b> です（${ASOF}現在・福岡県警察の公表資料より）。地域の業者は<a href="denwacho-${a.slug}.html">運転代行の電話帳</a>で、ドライバーの集め方は<a href="kyujin-${a.slug}.html">求人ナウ</a>で確認できます。</p>
+<h2>福岡県のほかの市町村</h2>${fcAreaChips(a.slug)}
+<p><a href="${fcHub}">全国の都道府県から探す ›</a></p></div>
+${FCFOOT}` });
+}
+const keepF = new Set([fcHub, ...PREFS.map(([sl]) => `fcnow-${sl}.html`), ...AREAS.map((a) => `fcnow-fukuoka-${a.slug}.html`)]);
+
 // 古い地域ページを消す
 const keep = new Set([hubFile, ...AREAS.map((a) => `denwacho-${a.slug}.html`)]);
 const keepK = new Set([kHub, ...AREAS.map((a) => `kyujin-${a.slug}.html`)]);
 for (const f of fs.readdirSync(ROOT)) if (/^denwacho.*\.html$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(ROOT, f));
 for (const f of fs.readdirSync(ROOT)) if (/^kyujin.*\.html$/.test(f) && !keepK.has(f)) fs.unlinkSync(path.join(ROOT, f));
+for (const f of fs.readdirSync(ROOT)) if (/^fcnow.*\.html$/.test(f) && !keepF.has(f)) fs.unlinkSync(path.join(ROOT, f));
 
 // サイトマップ
 const smPath = path.join(ROOT, "sitemap.xml");
 let sm = fs.readFileSync(smPath, "utf8").replace(/\s*<!-- denwacho -->[\s\S]*?<!-- \/denwacho -->/, "");
-const add = "\n  <!-- denwacho -->\n" + [...keep, ...keepK].map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${f === hubFile || f === kHub ? "0.9" : "0.6"}</priority>\n  </url>`).join("\n") + "\n  <!-- /denwacho -->\n";
+const add = "\n  <!-- denwacho -->\n" + [...keep, ...keepK, ...keepF].map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${f === hubFile || f === kHub || f === fcHub ? "0.9" : "0.6"}</priority>\n  </url>`).join("\n") + "\n  <!-- /denwacho -->\n";
 sm = sm.replace(/\s*<\/urlset>\s*$/, add + "</urlset>\n");
 fs.writeFileSync(smPath, sm);
 console.log(`${rows.length}社 / ${AREAS.length}地域 / ${ASOF}` + (extra ? ` / ローマ字未設定 ${extra}地域` : ""));
