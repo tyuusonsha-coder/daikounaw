@@ -26,17 +26,36 @@ jobs:
       - name: 福岡県警察の認定業者一覧（PDF）をダウンロード
         run: |
           mkdir -p data/daikou/raw
-          BASE="https://www.police.pref.fukuoka.jp/data/open/cnt/3/8/1"
-          OK=""
-          for v in R9.3 R8.12 R8.11 R8.10 R8.9 R8.8 R8.6 R8.3 R7.12; do
-            if curl -fsSL --retry 2 -A "Mozilla/5.0" -o /tmp/fukuoka.pdf "$BASE/daikougyousha$v.pdf"; then
-              if head -c 4 /tmp/fukuoka.pdf | grep -q "%PDF"; then OK="$v"; break; fi
-            fi
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+          PDF=""
+          for page in \
+            https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/untendaiko/index.html \
+            https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/untendaiko/ \
+            https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/untendaiko/ninteigyosya.html \
+            https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/untendaiko/gyosyaichiran.html \
+            https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/untendaiko/gyoseisyobunkohyo.html \
+            https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/index.html ; do
+            echo "== $page"
+            curl -fsSL -A "$UA" "$page" -o /tmp/p.html || continue
+            grep -oiE 'href="[^"]*(untendaiko|daikou|daiko)[^"]*"' /tmp/p.html | sort -u | head -40
+            l=$(grep -oE 'href="[^"]*daikougyousha[^"]*\.pdf[^"]*"' /tmp/p.html | head -1 | sed 's/href="//;s/"$//')
+            if [ -n "$l" ]; then PDF="$l"; break; fi
           done
-          if [ -z "$OK" ]; then echo "PDFが見つかりません"; exit 1; fi
-          echo "取得: $OK"
+          case "$PDF" in http*) ;; /*) PDF="https://www.police.pref.fukuoka.jp$PDF";; "") ;; *) PDF="https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/untendaiko/$PDF";; esac
+          if [ -z "$PDF" ]; then
+            for v in R8.9 R8.6 R8.3 R7.12; do
+              for h in https://police.pref.fukuoka.jp https://www.police.pref.fukuoka.jp; do
+                u="$h/data/open/cnt/3/8/1/daikougyousha$v.pdf"
+                if curl -fsSL -A "$UA" -o /tmp/fukuoka.pdf "$u" && head -c 4 /tmp/fukuoka.pdf | grep -q "%PDF"; then PDF="$u"; break 2; fi
+              done
+            done
+          else
+            curl -fsSL -A "$UA" -o /tmp/fukuoka.pdf "$PDF"
+          fi
+          echo "PDF: $PDF"
+          head -c 4 /tmp/fukuoka.pdf | grep -q "%PDF" || { echo "PDFが見つかりません"; exit 1; }
           pdftotext -layout /tmp/fukuoka.pdf data/daikou/raw/fukuoka.txt
-          echo "$BASE/daikougyousha$OK.pdf" > data/daikou/raw/fukuoka.source
+          echo "$PDF" > data/daikou/raw/fukuoka.source
           wc -l data/daikou/raw/fukuoka.txt
       - name: 一覧データを作成
         run: if [ -f scripts/build-daikou.mjs ]; then node scripts/build-daikou.mjs; fi
