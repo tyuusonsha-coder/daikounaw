@@ -1,6 +1,8 @@
 name: 運転代行の電話帳データ更新
 
 on:
+  schedule:
+    - cron: "43 18 1 * *"   # 毎月2日 3:43（日本時間）
   workflow_dispatch:
 
 permissions:
@@ -41,9 +43,9 @@ jobs:
           done
           case "$PDF" in http*) ;; /*) PDF="https://www.police.pref.fukuoka.jp$PDF";; "") ;; *) PDF="https://www.police.pref.fukuoka.jp/kotsu/kotsukikaku/untendaiko/$PDF";; esac
           if [ -z "$PDF" ]; then
-            for v in R8.9 R8.6 R8.3 R7.12; do
-              for h in https://police.pref.fukuoka.jp https://www.police.pref.fukuoka.jp; do
-                u="$h/data/open/cnt/3/8/1/daikougyousha$v.pdf"
+            for v in R10.3 R9.12 R9.9 R9.6 R9.3 R8.12 R8.9 R8.6 R8.3; do
+              for n in gyoushaitiran daikougyousha; do
+                u="https://www.police.pref.fukuoka.jp/data/open/cnt/3/8/1/$n$v.pdf"
                 if curl -fsSL -A "$UA" -o /tmp/fukuoka.pdf "$u" && head -c 4 /tmp/fukuoka.pdf | grep -q "%PDF"; then PDF="$u"; break 2; fi
               done
             done
