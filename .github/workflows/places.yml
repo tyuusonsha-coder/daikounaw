@@ -32,12 +32,12 @@ jobs:
           osmium export /tmp/named.osm.pbf -f geojsonseq -o /tmp/places.geojsonseq -O --add-unique-id=type_id
           ls -lh /tmp/places.geojsonseq
       - name: 地域ごとのデータを作成
-        run: node scripts/build-places.mjs /tmp/places.geojsonseq
+        run: node scripts/build-places.mjs /tmp/places.geojsonseq && node scripts/build-nowpages.mjs
       - name: 変更があれば保存
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add -A data nowpage-*.html obake-*.html sitemap.xml
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "ナウページ・お化けのデータを更新"
           git pull --rebase
