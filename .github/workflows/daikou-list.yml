@@ -1,8 +1,6 @@
 name: 運転代行の電話帳データ更新
 
 on:
-  schedule:
-    - cron: "43 18 1 * *"   # 毎月2日 3:43（日本時間）
   workflow_dispatch:
 
 permissions:
