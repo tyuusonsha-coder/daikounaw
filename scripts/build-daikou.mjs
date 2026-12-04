@@ -1,0 +1,251 @@
+// 運転代行の電話帳（ナウページ）福岡県版を作る
+// 福岡県警察が公開している「福岡県公安委員会認定 自動車運転代行業者一覧」（PDFをpdftotextで文字にしたもの）を読み、
+// data/daikou/fukuoka.json と、地域別ページ denwacho*.html を作る。sitemap.xml も更新する。
+// 使い方: node scripts/build-daikou.mjs
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAW = path.join(ROOT, "data/daikou/raw/fukuoka.txt");
+const SRC = fs.readFileSync(path.join(ROOT, "data/daikou/raw/fukuoka.source"), "utf8").trim();
+const txt = fs.readFileSync(RAW, "utf8");
+
+const OWN = { nintei: "901131", tel: "050-1724-3179", url: "https://dnud.jp/" };
+
+// ---------- 読み取り ----------
+const z2h = (s) => s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+const asofM = z2h(txt).match(/令和\s*(\d+)\s*年\s*(\d+)\s*月末/);
+const ASOF = asofM ? `令和${asofM[1]}年${asofM[2]}月末` : "";
+const rows = [];
+for (const line of txt.split("\n")) {
+  const m = line.match(/^\s*(\d+)\s+(?:(\S+)\s+)?(9\d{5})\s+(\S+)\s+(.+?)\s*$/);
+  if (!m) continue;
+  const area = m[4].replace(/^福岡県/, "");
+  rows.push({ no: +m[1], nintei: m[3], area, name: m[5] });
+}
+if (rows.length < 100) throw new Error("読み取れた件数が少なすぎます: " + rows.length);
+
+// ---------- 地域 ----------
+const SLUG = {
+  "福岡市中央区": "fukuoka-chuo", "福岡市博多区": "fukuoka-hakata", "福岡市東区": "fukuoka-higashi", "福岡市南区": "fukuoka-minami",
+  "福岡市早良区": "fukuoka-sawara", "福岡市城南区": "fukuoka-jonan", "福岡市西区": "fukuoka-nishi",
+  "北九州市門司区": "kitakyushu-moji", "北九州市小倉北区": "kitakyushu-kokurakita", "北九州市小倉南区": "kitakyushu-kokuraminami",
+  "北九州市若松区": "kitakyushu-wakamatsu", "北九州市八幡東区": "kitakyushu-yahatahigashi", "北九州市八幡西区": "kitakyushu-yahatanishi", "北九州市戸畑区": "kitakyushu-tobata",
+  "久留米市": "kurume", "大牟田市": "omuta", "飯塚市": "iizuka", "大川市": "okawa", "八女市": "yame", "柳川市": "yanagawa", "春日市": "kasuga",
+  "宗像市": "munakata", "那珂川市": "nakagawa", "大野城市": "onojo", "糸島市": "itoshima", "朝倉市": "asakura", "中間市": "nakama",
+  "みやま市": "miyama", "古賀市": "koga", "福津市": "fukutsu", "豊前市": "buzen", "直方市": "nogata", "田川市": "tagawa", "小郡市": "ogori",
+  "筑後市": "chikugo", "筑紫野市": "chikushino", "嘉麻市": "kama", "太宰府市": "dazaifu", "行橋市": "yukuhashi", "うきは市": "ukiha", "宮若市": "miyawaka",
+  "鞍手郡鞍手町": "kurate", "鞍手郡小竹町": "kotake", "糟屋郡宇美町": "umi", "糟屋郡志免町": "shime", "糟屋郡篠栗町": "sasaguri", "糟屋郡須恵町": "sue",
+  "糟屋郡粕屋町": "kasuya", "糟屋郡新宮町": "shingu", "糟屋郡久山町": "hisayama", "遠賀郡遠賀町": "onga", "遠賀郡岡垣町": "okagaki",
+  "遠賀郡水巻町": "mizumaki", "遠賀郡芦屋町": "ashiya", "田川郡糸田町": "itoda", "田川郡福智町": "fukuchi", "田川郡大任町": "oto",
+  "田川郡香春町": "kawara", "田川郡添田町": "soeda", "田川郡川崎町": "kawasaki", "田川郡赤村": "akamura", "朝倉郡筑前町": "chikuzen", "朝倉郡東峰村": "toho",
+  "嘉穂郡桂川町": "keisen", "三井郡大刀洗町": "tachiarai", "八女郡広川町": "hirokawa", "三潴郡大木町": "oki",
+  "京都郡苅田町": "kanda", "京都郡みやこ町": "miyako", "築上郡築上町": "chikujo", "築上郡上毛町": "koge", "築上郡吉富町": "yoshitomi",
+};
+const REGION_OF = (slug) =>
+  /^fukuoka-|^(kasuga|onojo|nakagawa|chikushino|dazaifu|itoshima|koga|fukutsu|munakata|umi|shime|sasaguri|sue|kasuya|shingu|hisayama)$/.test(slug) ? "福岡地区" :
+  /^kitakyushu-|^(nakama|onga|okagaki|mizumaki|ashiya|yukuhashi|buzen|kanda|miyako|chikujo|koge|yoshitomi)$/.test(slug) ? "北九州地区" :
+  /^(iizuka|nogata|tagawa|kama|kurate|kotake|itoda|fukuchi|keisen|oto|miyawaka|kawara|soeda|kawasaki|akamura)$/.test(slug) ? "筑豊地区" : "筑後地区";
+const REGIONS = ["福岡地区", "北九州地区", "筑後地区", "筑豊地区"];
+
+const areas = new Map();
+let extra = 0;
+for (const r of rows) {
+  if (!areas.has(r.area)) {
+    let slug = SLUG[r.area];
+    if (!slug) slug = "area" + (++extra);
+    areas.set(r.area, { name: r.area, slug, region: REGION_OF(slug), list: [] });
+  }
+  const a = areas.get(r.area);
+  r.slug = a.slug;
+  a.list.push(r);
+}
+const short = (n) => n.replace(/^(糟屋郡|遠賀郡|田川郡|鞍手郡|朝倉郡|嘉穂郡|三井郡|八女郡|三潴郡|京都郡|築上郡)/, "");
+const AREAS = [...areas.values()].sort((a, b) => {
+  const ra = REGIONS.indexOf(a.region), rb = REGIONS.indexOf(b.region);
+  if (ra !== rb) return ra - rb;
+  const fa = a.slug.startsWith("fukuoka-") || a.slug.startsWith("kitakyushu-"), fb = b.slug.startsWith("fukuoka-") || b.slug.startsWith("kitakyushu-");
+  if (fa !== fb) return fa ? -1 : 1;
+  return b.list.length - a.list.length;
+});
+
+fs.mkdirSync(path.join(ROOT, "data/daikou"), { recursive: true });
+fs.writeFileSync(path.join(ROOT, "data/daikou/fukuoka.json"),
+  JSON.stringify({ asof: ASOF, source: SRC, count: rows.length, rows: rows.map(({ no, nintei, area, name, slug }) => ({ no, nintei, area, name, slug })) }, null, 0));
+
+// ---------- ページ ----------
+const CSS = fs.readFileSync(path.join(ROOT, "nowpage.html"), "utf8").match(/<style>([\s\S]*?)<\/style>/)[1] + `
+.crumb{font-size:12px;color:var(--tx2);padding:12px 16px 0;font-weight:700}
+.crumb a{color:var(--tx2)}
+.cover h1.sm{font-size:28px;line-height:1.25}
+.sec{padding:4px 16px}
+.sec h2{font-size:16px;font-weight:900;margin:22px 0 10px;padding-left:10px;border-left:3px solid var(--yel)}
+.sec p{font-size:13.5px;line-height:1.85;color:var(--tx);margin-bottom:10px}
+.sec a{color:var(--yel)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chips a{font-size:13px;font-weight:800;text-decoration:none;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 13px}
+.chips a b{color:var(--yel);margin-left:4px}
+.chips a.on{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+.chips a.on b{color:var(--ink)}
+.co{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin:0 16px 10px}
+.co .nm{font-size:16px;font-weight:900}
+.co .sub{font-size:12px;color:var(--tx2);margin-top:3px;font-weight:700}
+.co .acts{display:flex;gap:8px;margin-top:10px}
+.co .acts a{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:800;border:1px solid var(--line);border-radius:10px;padding:10px 6px;color:var(--tx)}
+.co .acts a.tel{background:var(--yel);color:var(--ink);border-color:var(--yel)}
+.co.pr{border-color:var(--yel)}
+.co .tag{display:inline-block;font-size:10.5px;font-weight:900;color:var(--ink);background:var(--yel);border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.cnt{font-size:12px;color:var(--tx2);font-weight:800;padding:10px 16px}
+.srch{padding:12px 16px 0}
+.note{font-size:11.5px;color:var(--tx3);line-height:1.8;padding:8px 16px}
+.ctaw{padding:0 16px}
+`;
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const g = (q) => "https://www.google.com/search?q=" + encodeURIComponent(q);
+const gm = (q) => "https://www.google.com/maps/search/" + encodeURIComponent(q);
+const ld = (o) => `<script type="application/ld+json">\n${JSON.stringify(o)}\n</script>\n`;
+const crumbs = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) });
+
+function page({ file, title, desc, lds, body }) {
+  const url = "https://daikounaw.com/" + file;
+  const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#0a0a0e">
+<meta property="og:site_name" content="代行NOW">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+<link rel="canonical" href="${url}">
+${lds.map(ld).join("")}<style>${CSS}</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <a class="back" href="nowpage.html">← ナウページ</a>
+  <div class="brand">ナウ<span>ページ</span>　運転代行の電話帳</div>
+</div>
+${body}
+</div>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(ROOT, file), html);
+}
+
+const card = (r) => {
+  if (r.nintei === OWN.nintei) {
+    return `<div class="co pr"><div class="nm"><span class="tag">掲載元</span>${esc(r.name)}</div>
+<div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号｜初乗り400円（御願有）</div>
+<div class="acts"><a class="tel" href="tel:${OWN.tel}">電話する</a><a href="${OWN.url}">ホームページ</a></div></div>`;
+  }
+  return `<div class="co"><div class="nm">${esc(r.name)}</div>
+<div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号</div>
+<div class="acts"><a href="${g(r.name + " " + short(r.area) + " 運転代行 電話番号")}" target="_blank" rel="noopener">電話番号を調べる</a><a href="${gm(r.name + " " + r.area)}" target="_blank" rel="noopener">地図で探す</a></div></div>`;
+};
+
+const regionChips = (cur) => REGIONS.map((rg) => {
+  const as = AREAS.filter((a) => a.region === rg);
+  if (!as.length) return "";
+  return `<h3 style="font-size:13px;color:var(--tx2);margin:14px 0 4px">${rg}</h3><div class="chips">` +
+    as.map((a) => `<a href="denwacho-${a.slug}.html"${a.slug === cur ? ' class="on"' : ""}>${esc(short(a.name))}<b>${a.list.length}</b></a>`).join("") + "</div>";
+}).join("");
+
+const FOOT = `<div class="info">
+  <h2>運転代行業者の方へ（掲載・修正は無料）</h2>
+  <p>電話番号・ホームページの掲載、名称の修正、掲載の取りやめは無料で承ります。代行NOWに登録すると、空車状況を出して直接ご依頼を受けられます。</p>
+  <a class="cta" href="https://line.me/R/ti/p/@521tfdpi" target="_blank" rel="noopener">LINEで依頼する</a>
+</div>
+<div class="note">出典：福岡県警察「福岡県公安委員会認定 自動車運転代行業者一覧」（${ASOF}現在）をもとに作成。<a href="${SRC}" target="_blank" rel="noopener" style="color:var(--tx2)">元の一覧（PDF）</a><br>
+業者の都合により営業していない場合があります。料金や営業時間は各業者へご確認ください。<br>
+運営：代行NOW（daikounaw.com）。掲載元の代行なう運転代行（第901131号）も運転代行業者です。</div>`;
+
+// ハブ
+const total = rows.length;
+const hubFile = "denwacho.html";
+page({
+  file: hubFile,
+  title: `運転代行の電話帳 福岡県版｜公安委員会認定の${total}社を地域から探す｜ナウページ`,
+  desc: `福岡県の運転代行の電話帳。福岡県公安委員会が認定した運転代行業者${total}社（${ASOF}現在）を、市区町村から探せます。福岡市・北九州市・久留米市・飯塚市ほか${AREAS.length}地域。全国版も順次掲載予定。`,
+  lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["ナウページ", "https://daikounaw.com/nowpage.html"], ["運転代行の電話帳 福岡県版", "https://daikounaw.com/" + hubFile]]),
+    { "@context": "https://schema.org", "@type": "ItemList", name: "運転代行の電話帳 福岡県版",
+      itemListElement: AREAS.map((a, i) => ({ "@type": "ListItem", position: i + 1, name: `${a.name}の運転代行`, url: `https://daikounaw.com/denwacho-${a.slug}.html` })) }],
+  body: `<div class="crumb"><a href="index.html">代行NOW</a> ＞ <a href="nowpage.html">ナウページ</a> ＞ 運転代行の電話帳</div>
+<div class="cover">
+  <div class="ed">福岡県版　${ASOF}現在</div>
+  <h1 class="sm">運転代行の<br>電話帳</h1>
+  <p>福岡県公安委員会が認定した運転代行業者 <b>${total}社</b> を、地域から探せます。全国版も順次掲載予定です。</p>
+</div>
+<div class="srch"><input type="search" id="q" placeholder="業者名・地域で探す（例：久留米　博多）" enterkeyhint="search"></div>
+<div class="cnt" id="cnt"></div>
+<div id="res"></div>
+<div class="sec">
+<h2>地域から探す</h2>
+${regionChips("")}
+<h2>この電話帳について</h2>
+<p>運転代行業は、都道府県公安委員会の認定が必要です。この電話帳は、福岡県警察が公開している認定業者の一覧をもとに、地域ごとに見やすくまとめたものです。業者を比べるときは<a href="guide.html">運転代行の比較ガイド</a>、福岡市の料金は<a href="yasui-fukuoka.html">安い運転代行ランキング</a>もご覧ください。</p>
+</div>
+${FOOT}
+<script>
+var D=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function run(){
+  var q=document.getElementById('q').value.trim(), res=document.getElementById('res'), cnt=document.getElementById('cnt');
+  if(!D||!q){res.innerHTML='';cnt.textContent='';return;}
+  var ws=q.split(/\\s+/), out=D.rows.filter(function(r){var s=r.name+' '+r.area;return ws.every(function(w){return s.indexOf(w)>=0;});});
+  cnt.textContent=out.length+'件';
+  res.innerHTML=out.slice(0,60).map(function(r){return '<a class="co" style="display:block;text-decoration:none" href="denwacho-'+r.slug+'.html"><div class="nm">'+esc(r.name)+'</div><div class="sub">'+esc(r.area)+'｜認定番号 第'+r.nintei+'号</div></a>';}).join('');
+}
+fetch('data/daikou/fukuoka.json').then(function(r){return r.json();}).then(function(d){D=d;run();});
+document.getElementById('q').addEventListener('input',run);
+</script>`,
+});
+
+// 地域ページ
+for (const a of AREAS) {
+  const file = `denwacho-${a.slug}.html`;
+  const n = a.list.length;
+  const sameRegion = AREAS.filter((x) => x.region === a.region && x !== a).slice(0, 12);
+  const list = [...a.list].sort((x, y) => (x.nintei === OWN.nintei ? -1 : y.nintei === OWN.nintei ? 1 : x.no - y.no));
+  page({
+    file,
+    title: `${a.name}の運転代行 電話帳｜認定業者${n}社｜ナウページ`,
+    desc: `${a.name}に営業所がある運転代行業者${n}社の一覧（福岡県公安委員会認定・${ASOF}現在）。業者名・認定番号から、電話番号や場所を調べられます。`,
+    lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["運転代行の電話帳 福岡県版", "https://daikounaw.com/" + hubFile], [a.name, "https://daikounaw.com/" + file]]),
+      { "@context": "https://schema.org", "@type": "ItemList", name: `${a.name}の運転代行業者`, numberOfItems: n,
+        itemListElement: list.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name })) }],
+    body: `<div class="crumb"><a href="nowpage.html">ナウページ</a> ＞ <a href="${hubFile}">運転代行の電話帳</a> ＞ ${esc(a.name)}</div>
+<div class="cover">
+  <div class="ed">運転代行の電話帳　福岡県版</div>
+  <h1 class="sm">${esc(a.name)}の<br>運転代行</h1>
+  <p>${esc(a.name)}に営業所がある、福岡県公安委員会認定の運転代行業者 <b>${n}社</b>（${ASOF}現在）。</p>
+</div>
+<div class="cnt">${esc(a.name)}　${n}社</div>
+${list.map(card).join("\n")}
+<div class="sec">
+<h2>${esc(a.region)}のほかの地域</h2>
+<div class="chips">${sameRegion.map((x) => `<a href="denwacho-${x.slug}.html">${esc(short(x.name))}<b>${x.list.length}</b></a>`).join("")}</div>
+<p><a href="${hubFile}">福岡県のすべての地域を見る ›</a>　<a href="guide.html">運転代行の比較ガイド ›</a></p>
+</div>
+${FOOT}`,
+  });
+}
+
+// 古い地域ページを消す
+const keep = new Set([hubFile, ...AREAS.map((a) => `denwacho-${a.slug}.html`)]);
+for (const f of fs.readdirSync(ROOT)) if (/^denwacho.*\.html$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(ROOT, f));
+
+// サイトマップ
+const smPath = path.join(ROOT, "sitemap.xml");
+let sm = fs.readFileSync(smPath, "utf8").replace(/\s*<!-- denwacho -->[\s\S]*?<!-- \/denwacho -->/, "");
+const add = "\n  <!-- denwacho -->\n" + [...keep].map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${f === hubFile ? "0.9" : "0.6"}</priority>\n  </url>`).join("\n") + "\n  <!-- /denwacho -->\n";
+sm = sm.replace(/\s*<\/urlset>\s*$/, add + "</urlset>\n");
+fs.writeFileSync(smPath, sm);
+console.log(`${rows.length}社 / ${AREAS.length}地域 / ${ASOF}` + (extra ? ` / ローマ字未設定 ${extra}地域` : ""));
