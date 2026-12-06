@@ -5,6 +5,8 @@ const GROUP = process.env.LINE_GROUP_ID || "";
 const SB = "https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 const SK = process.env.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
 
+// 出発地のカッコ内（お客様メモ・割引表示）はグループに出さない
+function place(s) { return String(s || "?").replace(/（.*$/, "").replace(/\(.*$/, "").trim() || "?"; }
 function yen(n) { n = Number(n); return isFinite(n) && n > 0 ? n.toLocaleString("ja-JP") + "円" : "未定"; }
 function jst(iso) {
   const d = new Date(new Date(iso).getTime() + 9 * 3600 * 1000);
@@ -19,17 +21,17 @@ export default async () => {
   const from = new Date(now - 150 * 1000).toISOString();
   const to = new Date(now - 90 * 1000).toISOString();
   const url = SB + "orders?select=id,pickup,dropoff,km,price,created_at" +
-    "&status=eq.pending&created_at=gte." + encodeURIComponent(from) +
+    "&status=in.(open,pending)&created_at=gte." + encodeURIComponent(from) +
     "&created_at=lt." + encodeURIComponent(to) + "&order=created_at.asc";
   const r = await fetch(url, { headers: { apikey: SK, Authorization: "Bearer " + SK } });
   const list = r.ok ? await r.json() : [];
   if (!Array.isArray(list) || list.length === 0) return new Response("none");
 
   const lines = list.map((o) =>
-    "🚗 " + (o.pickup || "?") + " → " + (o.dropoff || "?") + "\n" +
+    "🚗 " + place(o.pickup) + " → " + place(o.dropoff) + "\n" +
     "　約" + (o.km ?? "?") + "km ／ " + yen(o.price) + "（" + jst(o.created_at) + " 受付）");
   const text = "【代行NOW】受け手がまだいない予約があります（" + list.length + "件）\n\n" +
-    lines.join("\n\n") + "\n\n受ける方はこちら👇\nhttps://daikounaw.com/uketsuke.html";
+    lines.join("\n\n") + "\n\n受ける方はこちら👇\nhttps://daikounaw.com/board5.html";
 
   await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",
