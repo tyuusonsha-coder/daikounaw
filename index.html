@@ -78,15 +78,9 @@
       "hoursAvailable": [
         {
           "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday"],
-          "opens": "21:00",
-          "closes": "06:00"
-        },
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Friday", "Saturday"],
-          "opens": "21:00",
-          "closes": "07:00"
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "00:00",
+          "closes": "23:59"
         }
       ]
     },
@@ -147,7 +141,7 @@
           "name": "代行NOWの営業時間は？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "21時から翌6時まで（金曜・土曜は翌7時まで）。木曜・日曜は定休です。"
+            "text": "24時間・年中無休です。お電話（050-1724-3179）は21時から翌6時まで（金曜・土曜は翌7時まで）で、それ以外の時間はサイトからご依頼ください。"
           }
         }
       ]
@@ -684,7 +678,7 @@ function paintLegacy(){
   o+='<div id="sec-fare" style="margin:14px 16px;background:#0c0c10;border:1px solid #24242e;border-radius:16px;padding:16px;display:flex;justify-content:space-around;text-align:center">';
   o+='<div><div style="font-size:11px;color:#888">料金</div><div style="font-size:19px;font-weight:900;color:#00e5ff">¥400<span style="font-size:12px;font-weight:700">＋¥350/km</span></div><div style="font-size:10px;color:#3ddc84;font-weight:800;margin-top:4px">高速代無料・長距離割引</div>'+(OFF>0?'<div style="font-size:11px;color:#ffd23f;font-weight:900;margin-top:4px">御願有</div>':'')+'</div>';
   o+='<div style="width:1px;background:#24242e"></div>';
-  o+='<div><div style="font-size:11px;color:#888">営業</div><div style="font-size:14px;font-weight:900;margin-top:3px">21:00〜翌6:00<br>金土〜翌7:00</div></div>';
+  o+='<div><div style="font-size:11px;color:#888">営業</div><div style="font-size:14px;font-weight:900;margin-top:3px">24時間<br>年中無休</div></div>';
   o+='</div>';
 
   /* 3バッジ */
@@ -773,7 +767,7 @@ function paintLegacy(){
   o+='<div style="margin:8px 16px 24px;padding:18px;background:#0a0a0e;border:1px solid #1c1c24;border-radius:16px;line-height:1.9;font-size:12px;color:#9a9aa6">';
   o+='<div style="font-size:14px;font-weight:900;color:#cfcfe0;margin-bottom:10px">福岡の運転代行なら「代行なう」</div>';
   o+='<p style="margin-bottom:10px">代行なうは、福岡市を中心に、那珂川市・春日市・大野城市・太宰府市エリアで運転代行サービスを提供しております。飲み会やお食事でお酒を飲まれた際、お車を安全にご自宅までお送りいたします。タクシーと違い、翌朝もご自身のお車をそのままお使いいただけるのが運転代行の大きなメリットです。</p>';
-  o+='<p style="margin-bottom:10px">料金は初乗り400円（御願有）、以降1kmごとに350円のわかりやすい設定です。20kmを超えた分は1kmごと300円になる長距離割引があり、高速道路料金は当社が負担するため無料です。'+(OFF>0?'初乗りの400円は御願有の料金で、アンケートへのご協力をお願いしております。':'')+'営業時間は21時から翌6時まで（金・土曜は翌7時まで）、深夜のお帰りもお任せください。最短10分でお迎えに上がります。ご依頼はお電話またはLINEから、今いる場所と帰り先をお伝えいただくだけの簡単ステップです。</p>';
+  o+='<p style="margin-bottom:10px">料金は初乗り400円（御願有）、以降1kmごとに350円のわかりやすい設定です。20kmを超えた分は1kmごと300円になる長距離割引があり、高速道路料金は当社が負担するため無料です。'+(OFF>0?'初乗りの400円は御願有の料金で、アンケートへのご協力をお願いしております。':'')+'24時間・年中無休で、深夜のお帰りもお任せください（お電話は21時〜翌6時・金土は翌7時まで。それ以外の時間はサイトからご依頼ください）。最短10分でお迎えに上がります。ご依頼はお電話またはLINEから、今いる場所と帰り先をお伝えいただくだけの簡単ステップです。</p>';
   o+='<p>博多区・中央区の繁華街はもちろん、福岡市近郊の幅広いエリアに対応しております。深夜の運転代行をお探しの方は、ぜひ代行なうをご利用ください。</p>';
   o+='</div>';
 
@@ -788,7 +782,7 @@ function paintLegacy(){
   o+='<section class="dn-about">';
   o+='<h2 class="dn-about__h">代行NOW（代行ナウ）とは</h2>';
   o+='<p class="dn-about__lead">代行NOW（読み：だいこうなう／表記ゆれ：代行ナウ）は、福岡市および近郊で運転代行を地図から呼べる配車マッチングアプリです。</p>';
-  o+='<p class="dn-about__body">運営は福岡県那珂川市の合同会社中尊社。運行は代行なう運転代行（福岡県公安委員会認定 第901131号／050-1724-3179）が担当します。対応エリアは福岡市（中洲・天神・博多）、那珂川市、春日市、大野城市、太宰府市。料金は初乗り400円（御願有）、以降1kmごと350円。20km超は1kmごと300円の長距離割引があり、高速道路料金はかかりません。御願有はアンケートへのご協力をお願いしているという意味です。営業時間は21時〜翌6時（金・土は翌7時まで）です。</p>';
+  o+='<p class="dn-about__body">運営は福岡県那珂川市の合同会社中尊社。運行は代行なう運転代行（福岡県公安委員会認定 第901131号／050-1724-3179）が担当します。対応エリアは福岡市（中洲・天神・博多）、那珂川市、春日市、大野城市、太宰府市。料金は初乗り400円（御願有）、以降1kmごと350円。20km超は1kmごと300円の長距離割引があり、高速道路料金はかかりません。御願有はアンケートへのご協力をお願いしているという意味です。24時間・年中無休です。お電話は21時〜翌6時（金・土は翌7時まで）で、それ以外の時間はサイトからご依頼ください。</p>';
   o+='<p class="dn-about__note">福岡で「代行ナウ」「代行NOW」をお探しの場合は、当サイト（daikounaw.com）が公式です。読みが同じ「代行なう運転代行」（dnud.jp）は、実際に運行する単独の運転代行事業者で、当アプリとは別のサービスです。なお、読みの似た他県の同名事業者とは一切関係ありません。</p>';
   o+='</section>';
 
