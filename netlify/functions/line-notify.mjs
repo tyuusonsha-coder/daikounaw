@@ -31,7 +31,7 @@ export default async () => {
     "🚗 " + place(o.pickup) + " → " + place(o.dropoff) + "\n" +
     "　約" + (o.km ?? "?") + "km ／ " + yen(o.price) + "（" + jst(o.created_at) + " 受付）");
   const text = "【代行NOW】受け手がまだいない予約があります（" + list.length + "件）\n\n" +
-    lines.join("\n\n") + "\n\n受ける方はこちら👇\nhttps://daikounaw.com/board5.html";
+    lines.join("\n\n") + "\n\n受けられる方は、このグループに「受けます」と返信してください（先着順）。代行なう（中）から詳細をお送りします。";
 
   await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",
