@@ -358,13 +358,15 @@ const COND = `<div class="big80"><div class="n">先着30社<br><small>登録か�
 <div class="merit">
 <div><b>🚗 受けきれない依頼を回し合えます</b><span>手が足りない夜は、協力会社に依頼を回せます。逆に、ほかの会社から回ってきた依頼を受けて売上にできます。</span></div>
 <div><b>📒 代行NOWと電話帳に無料で載ります</b><span>代行NOWの掲示板と「運転代行の電話帳」に掲載します。先着30社は登録から1年間無料です。</span></div>
-<div><b>🤝 キャストや車の貸し借り</b><span>キャスト（ドライバー）の掛け持ちや、随伴車の貸し借りなど、協力会社同士で助け合える仕組みを作っています。</span></div>
-<div><b>💬 グループLINEでやり取り</b><span>依頼の回し合いは、協力会社だけのグループLINEで行います。代行なうの公式アカウントが、受けきれない予約を自動でお知らせします。</span></div>
+<div><b>🤝 キャストや車の貸し借り</b><span>人手が足りない夜は、代行NOWの<a href="ryoukin.html">応援ボード</a>で随伴や代行のドライバーを募集できます。キャストの掛け持ちや随伴車の貸し借りも、協力会社同士で助け合える仕組みを作っています。</span></div>
+<div><b>💬 グループLINEでやり取り</b><span>依頼の回し合いは、協力会社のグループLINE「福岡 運転代行 助け合いの会」で行います。代行なうの公式アカウントが、受けきれない予約を自動でお知らせします。</span></div>
 </div>
 <div class="sec"><h2>回し合いのルール</h2></div>
 <div class="cond">
 <div><span>回した依頼の料金</span><b>依頼元の会社の料金で走ります</b></div>
-<div><span>紹介料</span><b class="y">売上の10%</b></div>
+<div><span>代行なうから回す依頼の紹介料</span><b class="y">売上の10%</b></div>
+<div><span>協力会社同士で回す場合の紹介料</span><b>10%以内</b></div>
+<div><span>代行NOWのサイト経由の予約</span><b>先着30社は1年間 手数料0円<br><small style="color:var(--tx2)">グループLINEへの報告も不要です</small></b></div>
 <div><span>お客様からのチップ</span><b>依頼元に報告して折半</b></div>
 <div><span>受けた後のキャンセル</span><b>禁止（罰金3,000円）<br><small style="color:var(--tx2)">代わりの代行を必ず手配した場合は罰金なし</small></b></div>
 <div><span>参加できる会社</span><b>公安委員会の認定を受けた<br>運転代行業者</b></div>
@@ -388,7 +390,7 @@ const fcAreaChips = (cur) => REGIONS.map((rg) => `<h3 style="font-size:13px;colo
 const fcHub = KYO + ".html";
 page({ file: fcHub, ...FBR, back: ["index.html", "← 代行NOW"],
   title: "協力ナウ｜運転代行の協力会社を募集 依頼の回し合い・先着30社1年間掲載無料｜代行NOW",
-  desc: "運転代行業者さん同士で、受けきれない依頼を回し合う協力会社を募集しています。紹介料は売上の10%、回した依頼は依頼元の料金で走ります。代行NOWと運転代行の電話帳への掲載は先着30社が登録から1年間無料。",
+  desc: "運転代行業者さん同士で、受けきれない依頼を回し合う協力会社を募集しています。代行なうから回す依頼の紹介料は売上の10%、回した依頼は依頼元の料金で走ります。代行NOWと運転代行の電話帳への掲載は先着30社が登録から1年間無料。",
   lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["協力ナウ", "https://daikounaw.com/" + fcHub]])],
   body: `<style>${FCSS}</style><div class="crumb"><a href="index.html">代行NOW</a> ＞ 協力ナウ</div>
 <div class="cover" style="${FCOV}"><div class="ed">協力会社 募集</div><h1 class="sm">協力ナウ</h1>
@@ -402,7 +404,7 @@ PREFS.forEach(([sl, nm], i) => {
   const near = NEAR.has(sl);
   page({ file, ...FBR,
     title: `${nm}の運転代行の協力会社を募集｜依頼の回し合い｜協力ナウ`,
-    desc: `${nm}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。紹介料は売上の10%、回した依頼は依頼元の料金で走ります。代行NOWへの掲載は先着30社が1年間無料。`,
+    desc: `${nm}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。代行なうから回す依頼の紹介料は売上の10%、回した依頼は依頼元の料金で走ります。代行NOWへの掲載は先着30社が1年間無料。`,
     lds: [crumbs([["協力ナウ", "https://daikounaw.com/" + fcHub], [nm, "https://daikounaw.com/" + file]])],
     body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">協力ナウ</a> ＞ ${nm}</div>
 <div class="cover" style="${FCOV}"><div class="ed">協力ナウ　${PREF_REGION(i)}</div><h1 class="sm">${nm}の<br>協力会社を募集</h1>
@@ -416,7 +418,7 @@ for (const a of AREAS) {
   const nm = short(a.name), n = a.list.length;
   page({ file, ...FBR,
     title: `${a.name}の運転代行の協力会社を募集｜依頼の回し合い｜協力ナウ`,
-    desc: `${a.name}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。紹介料は売上の10%。${a.name}に営業所がある認定業者は${n}社（${ASOF}現在）。`,
+    desc: `${a.name}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。代行なうから回す依頼の紹介料は売上の10%。${a.name}に営業所がある認定業者は${n}社（${ASOF}現在）。`,
     lds: [crumbs([["協力ナウ", "https://daikounaw.com/" + fcHub], ["福岡県", `https://daikounaw.com/${KYO}-fukuoka.html`], [a.name, "https://daikounaw.com/" + file]])],
     body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">協力ナウ</a> ＞ <a href="${KYO}-fukuoka.html">福岡県</a> ＞ ${esc(a.name)}</div>
 <div class="cover" style="${FCOV}"><div class="ed">協力ナウ　福岡県 ${esc(a.region)}</div><h1 class="sm">${esc(a.name)}の<br>協力会社を募集</h1>
