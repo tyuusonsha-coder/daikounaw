@@ -90,15 +90,18 @@ input::placeholder,textarea::placeholder{color:#59708F}
   <label>営業時間・定休日</label>
   <input id="hours" placeholder="例：20:00〜翌3:00 木曜定休">
 
-  <label>料金体系</label>
-  <input id="price" placeholder="例：初乗り2,000円 以降1kmごと500円">
+  <label>初乗り料金（円）<i>必須</i></label>
+  <input id="base" type="number" inputmode="numeric" placeholder="例：2000">
+
+  <label>1kmごとの料金（円）<i>必須</i></label>
+  <input id="perkm" type="number" inputmode="numeric" placeholder="例：500">
 
   <label>ご質問・ご要望</label>
   <textarea id="note" placeholder="ご不明な点があればお書きください"></textarea>
 
   <button class="btn" id="go">この内容で申し込む</button>
   <div class="err" id="err"></div>
-  <div class="legal">お預かりした情報は掲載準備のご連絡にのみ使用します。ご記入後、担当より営業時間内にご連絡いたします。<br>
+  <div class="legal">ご入力いただいた会社名・電話番号・料金は、代行NOWの業者一覧に掲載されます。<br>
     運営：合同会社中尊社（福岡県那珂川市）</div>
 </div>
 
@@ -110,22 +113,30 @@ var $=function(id){return document.getElementById(id);};
 
 $('go').onclick=async function(){
   var name=$('name').value.trim(), phone=$('phone').value.trim();
+  var base=parseInt($('base').value,10), perkm=parseInt($('perkm').value,10);
   if (!name){ $('err').textContent='会社名・屋号を入力してください'; return; }
   if (phone.replace(/[^0-9]/g,'').length<10){ $('err').textContent='電話番号を正しく入力してください'; return; }
-  this.disabled=true; this.textContent='送信しています…'; $('err').textContent='';
-  try{
-    var r=await fetch(SB+'company_applications',{method:'POST',headers:H,body:JSON.stringify({
+  if (isNaN(base)||isNaN(perkm)){ $('err').textContent='初乗り料金と1kmごとの料金を数字で入力してください'; return; }
+  var btn=this; btn.disabled=true; btn.textContent='送信しています…'; $('err').textContent='';
+  var memo=[$('rep').value.trim()&&('担当:'+$('rep').value.trim()),$('email').value.trim(),$('note').value.trim()].filter(Boolean).join(' / ');
+  /* 申込の控え（失敗しても登録は続ける） */
+  try{ fetch(SB+'company_applications',{method:'POST',headers:H,body:JSON.stringify({
       name:name, rep:$('rep').value.trim(), phone:phone, email:$('email').value.trim(),
       areas:$('areas').value.trim(), hours:$('hours').value.trim(),
-      price_note:$('price').value.trim(), note:$('note').value.trim()
+      price_note:'初乗り'+base+'円 1kmごと'+perkm+'円', note:$('note').value.trim()})}).catch(function(){}); }catch(e){}
+  try{
+    var r=await fetch(SB+'companies',{method:'POST',headers:H,body:JSON.stringify({
+      id:'c'+Date.now()+Math.random().toString(36).slice(2,5), name:name, pref:'福岡県',
+      area:$('areas').value.trim(), hours:$('hours').value.trim(), base_fare:base, per_km:perkm,
+      phone:phone, line:'', campaign:'', featured:false, created_at:Date.now()
     })});
     if (!r.ok) throw new Error();
-    $('app').innerHTML='<div class="done"><h2>お申し込みを受け付けました</h2>'+
-      '<p>担当より折り返しご連絡いたします。<br>お急ぎの場合は 050-1724-3179 までお電話ください。</p>'+
-      '<a class="back" href="app.html">トップに戻る</a></div>';
+    $('app').innerHTML='<div class="done"><h2>登録が完了しました</h2>'+
+      '<p>代行NOWの業者一覧と、代行なうの呼べる掲示板に掲載されました。<br>先着30社は登録から1年間無料です。<br>内容の修正は 050-1724-3179 またはLINEでご連絡ください。</p>'+
+      '<a class="back" href="/">代行NOWのトップで確認する</a></div>';
   }catch(e){
-    this.disabled=false; this.textContent='この内容で申し込む';
-    $('err').textContent='送信できませんでした。050-1724-3179 でも受け付けています';
+    btn.disabled=false; btn.textContent='この内容で申し込む';
+    $('err').textContent='送信できませんでした。お手数ですが 050-1724-3179 にお電話いただくか、LINE（ID：kuikkusutsa）で会社名・電話番号・料金をお送りください。';
   }
 };
 </script>
