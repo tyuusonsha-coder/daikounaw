@@ -96,6 +96,9 @@ input::placeholder,textarea::placeholder{color:#59708F}
   <label>1kmごとの料金（円）<i>必須</i></label>
   <input id="perkm" type="number" inputmode="numeric" placeholder="例：500">
 
+  <label>料金の補足</label>
+  <input id="fnote" placeholder="例：初乗り5kmまで／深夜割増なし">
+
   <label>ご質問・ご要望</label>
   <textarea id="note" placeholder="ご不明な点があればお書きください"></textarea>
 
@@ -128,7 +131,7 @@ $('go').onclick=async function(){
     var r=await fetch(SB+'companies',{method:'POST',headers:H,body:JSON.stringify({
       id:'c'+Date.now()+Math.random().toString(36).slice(2,5), name:name, pref:'福岡県',
       area:$('areas').value.trim(), hours:$('hours').value.trim(), base_fare:base, per_km:perkm,
-      phone:phone, line:'', campaign:'', featured:false, created_at:Date.now()
+      phone:phone, line:'', campaign:$('fnote').value.trim(), featured:false, created_at:Date.now()
     })});
     if (!r.ok) throw new Error();
     $('app').innerHTML='<div class="done"><h2>登録が完了しました</h2>'+
