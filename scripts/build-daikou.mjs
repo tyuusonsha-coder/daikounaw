@@ -325,7 +325,8 @@ ${KFOOT}`,
   });
 }
 
-// ---------- FCナウ ----------
+// ---------- 協力ナウ（協力会社の募集） ----------
+// 以前の「FCナウ」（fcnow*.html）を置き換えたもの。古いURLは _redirects で転送する。
 const PREFS = [["hokkaido","北海道"],["aomori","青森県"],["iwate","岩手県"],["miyagi","宮城県"],["akita","秋田県"],["yamagata","山形県"],["fukushima","福島県"],
 ["ibaraki","茨城県"],["tochigi","栃木県"],["gunma","群馬県"],["saitama","埼玉県"],["chiba","千葉県"],["tokyo","東京都"],["kanagawa","神奈川県"],
 ["niigata","新潟県"],["toyama","富山県"],["ishikawa","石川県"],["fukui","福井県"],["yamanashi","山梨県"],["nagano","長野県"],["gifu","岐阜県"],["shizuoka","静岡県"],["aichi","愛知県"],
@@ -340,78 +341,86 @@ const FCSS = `.cond{margin:8px 16px;background:var(--panel);border:1px solid var
 .cond div:last-child{border-bottom:0}
 .cond span{color:var(--tx2);font-weight:800}
 .cond b{font-weight:900;text-align:right}
-.cond b.y{color:#c9b8ff;font-size:16px}
-.big80{margin:12px 16px 4px;text-align:center;background:var(--panel);border:2px solid #c9b8ff;border-radius:16px;padding:16px}
-.big80 .n{font-size:46px;font-weight:900;color:#c9b8ff;line-height:1.1}
+.cond b.y{color:#7fd4ff;font-size:16px}
+.big80{margin:12px 16px 4px;text-align:center;background:var(--panel);border:2px solid #7fd4ff;border-radius:16px;padding:16px}
+.big80 .n{font-size:40px;font-weight:900;color:#7fd4ff;line-height:1.1}
 .big80 .n small{font-size:16px}
-.big80 p{font-size:12.5px;color:var(--tx2);font-weight:700}`;
-const FCOV = "background:#c9b8ff;box-shadow:inset 8px 0 0 #a58ef5";
-const FBR = { back: ["fcnow.html", "← FCナウ"], brand: 'FC<span style="color:#c9b8ff">ナウ</span>' };
-const COND = `<div class="big80"><div class="n">80<small>%</small></div><p>純利益の80%が加盟店の取り分です（本部へのロイヤリティは20%）</p></div>
+.big80 p{font-size:12.5px;color:var(--tx2);font-weight:700}
+.merit{margin:8px 16px;display:flex;flex-direction:column;gap:8px}
+.merit div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.merit b{display:block;font-size:14px;font-weight:900}
+.merit span{display:block;font-size:12.5px;color:var(--tx2);line-height:1.75;margin-top:3px}`;
+const FCOV = "background:#7fd4ff;box-shadow:inset 8px 0 0 #3fa9e0";
+const KYO = "kyouryoku";
+const FBR = { back: [KYO + ".html", "← 協力ナウ"], brand: '協力<span style="color:#7fd4ff">ナウ</span>' };
+const COND = `<div class="big80"><div class="n">先着30社<br><small>登録から1年間 掲載無料</small></div><p>代行NOWの掲示板と「運転代行の電話帳」に、あなたの会社を載せます</p></div>
+<div class="sec"><h2>協力会社になると</h2></div>
+<div class="merit">
+<div><b>🚗 受けきれない依頼を回し合えます</b><span>手が足りない夜は、協力会社に依頼を回せます。逆に、ほかの会社から回ってきた依頼を受けて売上にできます。</span></div>
+<div><b>📒 代行NOWと電話帳に無料で載ります</b><span>代行NOWの掲示板と「運転代行の電話帳」に掲載します。先着30社は登録から1年間無料です。</span></div>
+<div><b>🤝 キャストや車の貸し借り</b><span>キャスト（ドライバー）の掛け持ちや、随伴車の貸し借りなど、協力会社同士で助け合える仕組みを作っています。</span></div>
+<div><b>💬 グループLINEでやり取り</b><span>依頼の回し合いは、協力会社だけのグループLINEで行います。代行なうの公式アカウントが、受けきれない予約を自動でお知らせします。</span></div>
+</div>
+<div class="sec"><h2>回し合いのルール</h2></div>
 <div class="cond">
-<div><span>加盟金</span><b>300,000円</b></div>
-<div><span>保証金</span><b>200,000円<br><small style="color:var(--tx2)">契約終了時に清算のうえ返金</small></b></div>
-<div><span>開業時のご負担</span><b>合計 500,000円</b></div>
-<div><span>加盟店の取り分</span><b class="y">純利益の80%</b></div>
-<div><span>ロイヤリティ</span><b>純利益の20%</b></div>
-<div><span>契約期間</span><b>1ヶ月（以降は自動更新）</b></div>
-<div><span>必要なもの</span><b>随伴用の車両・ドライバー</b></div>
+<div><span>回した依頼の料金</span><b>依頼元の会社の料金で走ります</b></div>
+<div><span>紹介料</span><b class="y">売上の10%</b></div>
+<div><span>お客様からのチップ</span><b>依頼元に報告して折半</b></div>
+<div><span>受けた後のキャンセル</span><b>禁止（罰金3,000円）<br><small style="color:var(--tx2)">代わりの代行を必ず手配した場合は罰金なし</small></b></div>
+<div><span>参加できる会社</span><b>公安委員会の認定を受けた<br>運転代行業者</b></div>
 </div>`;
 const FCFOOT = `<div class="sec">
-<h2>加盟店ごとに必要なこと</h2>
-<p>運転代行業を営むには、営業所を管轄する都道府県公安委員会の認定が必要です。お客様の車を運転するドライバーには普通第二種免許、代行中の事故に備えた保険への加入も必要です。くわしくは<a href="guide.html">運転代行の比較ガイド</a>をご覧ください。</p>
-<h2>加盟までの流れ</h2>
-<p>1. LINEか電話で「FCに興味がある」とご連絡 → 2. 面談・説明 → 3. 契約 → 4. 研修・準備 → 5. 開業</p>
-<p style="font-size:12px;color:var(--tx3)">※ 収益は地域や運営によって変わります。具体的な見込みや契約の内容は、契約前に面談でご説明します。</p>
+<h2>協力会社になるまでの流れ</h2>
+<p>1. LINEか電話で「協力会社に興味がある」とご連絡 → 2. 仕組みとルールをご説明 → 3. 協力会社のグループLINEにご招待 → 4. <a href="touroku.html">代行NOWへの掲載申込</a> → 5. 依頼の回し合いスタート</p>
+<p style="font-size:12px;color:var(--tx3)">※ 掲載料金は<a href="ryoukin.html">料金ページ</a>をご覧ください。無料になるのは先着30社で、登録から1年間です。</p>
 </div>
 <div class="info">
   <h2>まずは話を聞いてみませんか</h2>
-  <p>本部：代行なう（福岡県那珂川市）　電話 050-1724-3179</p>
+  <p>窓口：代行なう（福岡県那珂川市）　電話 050-1724-3179</p>
   <a class="cta" href="https://line.me/R/ti/p/@521tfdpi" target="_blank" rel="noopener">LINEで相談する</a>
-  <a class="cta" style="margin-top:8px;background:#c9b8ff;color:#141008" href="tel:050-1724-3179">電話で相談する</a>
+  <a class="cta" style="margin-top:8px;background:#7fd4ff;color:#041a26" href="tel:050-1724-3179">電話で相談する</a>
 </div>`;
 const prefChips = (cur) => ["北海道","東北","関東","中部","近畿","中国","四国","九州・沖縄"].map((rg) =>
   `<h3 style="font-size:13px;color:var(--tx2);margin:14px 0 4px">${rg}</h3><div class="chips">` +
-  PREFS.filter((p, i) => PREF_REGION(i) === rg).map(([sl, nm]) => `<a href="fcnow-${sl}.html"${sl === cur ? ' class="on"' : ""}>${nm}</a>`).join("") + "</div>").join("");
+  PREFS.filter((p, i) => PREF_REGION(i) === rg).map(([sl, nm]) => `<a href="${KYO}-${sl}.html"${sl === cur ? ' class="on"' : ""}>${nm}</a>`).join("") + "</div>").join("");
 const fcAreaChips = (cur) => REGIONS.map((rg) => `<h3 style="font-size:13px;color:var(--tx2);margin:14px 0 4px">${rg}</h3><div class="chips">` +
-  AREAS.filter((a) => a.region === rg).map((a) => `<a href="fcnow-fukuoka-${a.slug}.html"${a.slug === cur ? ' class="on"' : ""}>${esc(short(a.name))}</a>`).join("") + "</div>").join("");
-const fcHub = "fcnow.html";
+  AREAS.filter((a) => a.region === rg).map((a) => `<a href="${KYO}-fukuoka-${a.slug}.html"${a.slug === cur ? ' class="on"' : ""}>${esc(short(a.name))}</a>`).join("") + "</div>").join("");
+const fcHub = KYO + ".html";
 page({ file: fcHub, ...FBR, back: ["index.html", "← 代行NOW"],
-  title: "FCナウ｜運転代行のフランチャイズ 純利益の80%が加盟店に｜代行なう",
-  desc: "運転代行「代行なう」のフランチャイズ募集。純利益の80%が加盟店の取り分（ロイヤリティ20%）。加盟金300,000円・保証金200,000円。全国の都道府県・福岡県の市町村から募集エリアを探せます。",
-  lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["FCナウ", "https://daikounaw.com/" + fcHub]])],
-  body: `<style>${FCSS}</style><div class="crumb"><a href="index.html">代行NOW</a> ＞ FCナウ</div>
-<div class="cover" style="${FCOV}"><div class="ed">FRANCHISE OWNER 募集</div><h1 class="sm">FCナウ</h1>
-<p>運転代行「代行なう」を、あなたの街で。配車アプリ・集客の仕組みごと使って独立できます。</p></div>
+  title: "協力ナウ｜運転代行の協力会社を募集 依頼の回し合い・先着30社1年間掲載無料｜代行NOW",
+  desc: "運転代行業者さん同士で、受けきれない依頼を回し合う協力会社を募集しています。紹介料は売上の10%、回した依頼は依頼元の料金で走ります。代行NOWと運転代行の電話帳への掲載は先着30社が登録から1年間無料。",
+  lds: [crumbs([["代行NOW", "https://daikounaw.com/"], ["協力ナウ", "https://daikounaw.com/" + fcHub]])],
+  body: `<style>${FCSS}</style><div class="crumb"><a href="index.html">代行NOW</a> ＞ 協力ナウ</div>
+<div class="cover" style="${FCOV}"><div class="ed">協力会社 募集</div><h1 class="sm">協力ナウ</h1>
+<p>運転代行の会社同士で、受けきれない依頼を回し合いませんか。1社では断るしかなかった夜も、仲間がいれば売上になります。</p></div>
 ${COND}
-<div class="sec"><h2>都道府県から探す</h2>${prefChips("")}
-<h2>福岡県の市町村から探す</h2>${fcAreaChips("")}
-<p><a href="fc.html">フランチャイズの詳しい説明 ›</a></p></div>
+<div class="sec"><h2>福岡県の市町村から探す</h2>${fcAreaChips("")}
+<h2>都道府県から探す</h2>${prefChips("")}</div>
 ${FCFOOT}` });
 PREFS.forEach(([sl, nm], i) => {
-  const file = `fcnow-${sl}.html`;
+  const file = `${KYO}-${sl}.html`;
   const near = NEAR.has(sl);
   page({ file, ...FBR,
-    title: `${nm}で運転代行のフランチャイズ・独立開業｜FCナウ`,
-    desc: `${nm}で運転代行を独立開業したい方へ。代行なうのFCは純利益の80%が加盟店の取り分。加盟金300,000円・保証金200,000円。${near ? "九州・近県は重点募集エリアです。" : "全国から相談を受け付けています。"}`,
-    lds: [crumbs([["FCナウ", "https://daikounaw.com/" + fcHub], [nm, "https://daikounaw.com/" + file]])],
-    body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">FCナウ</a> ＞ ${nm}</div>
-<div class="cover" style="${FCOV}"><div class="ed">FCナウ　${PREF_REGION(i)}</div><h1 class="sm">${nm}で<br>運転代行を開業</h1>
-<p>${near ? `${nm}は、本部（福岡県那珂川市）から近い重点募集エリアです。` : `${nm}での開業も、まずはご相談ください。本部は福岡県那珂川市です。`}</p></div>
+    title: `${nm}の運転代行の協力会社を募集｜依頼の回し合い｜協力ナウ`,
+    desc: `${nm}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。紹介料は売上の10%、回した依頼は依頼元の料金で走ります。代行NOWへの掲載は先着30社が1年間無料。`,
+    lds: [crumbs([["協力ナウ", "https://daikounaw.com/" + fcHub], [nm, "https://daikounaw.com/" + file]])],
+    body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">協力ナウ</a> ＞ ${nm}</div>
+<div class="cover" style="${FCOV}"><div class="ed">協力ナウ　${PREF_REGION(i)}</div><h1 class="sm">${nm}の<br>協力会社を募集</h1>
+<p>${sl === "fukuoka" ? "福岡県の運転代行業者さん同士で、依頼の回し合いを始めています。" : near ? `${nm}は、窓口の代行なう（福岡県那珂川市）から近いエリアです。ぜひご相談ください。` : `${nm}の運転代行業者さんも、代行NOWへの掲載からご参加いただけます。`}</p></div>
 ${COND}
 <div class="sec">${sl === "fukuoka" ? `<h2>福岡県の市町村から探す</h2>${fcAreaChips("")}` : ""}<h2>ほかの都道府県</h2>${prefChips(sl)}</div>
 ${FCFOOT}` });
 });
 for (const a of AREAS) {
-  const file = `fcnow-fukuoka-${a.slug}.html`;
+  const file = `${KYO}-fukuoka-${a.slug}.html`;
   const nm = short(a.name), n = a.list.length;
   page({ file, ...FBR,
-    title: `${a.name}で運転代行のフランチャイズ・独立開業｜FCナウ`,
-    desc: `${a.name}で運転代行を開業したい方へ。代行なうのFCは純利益の80%が加盟店の取り分。加盟金300,000円・保証金200,000円。${a.name}に営業所がある認定業者は${n}社（${ASOF}現在）。`,
-    lds: [crumbs([["FCナウ", "https://daikounaw.com/" + fcHub], ["福岡県", "https://daikounaw.com/fcnow-fukuoka.html"], [a.name, "https://daikounaw.com/" + file]])],
-    body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">FCナウ</a> ＞ <a href="fcnow-fukuoka.html">福岡県</a> ＞ ${esc(a.name)}</div>
-<div class="cover" style="${FCOV}"><div class="ed">FCナウ　福岡県 ${esc(a.region)}</div><h1 class="sm">${esc(a.name)}で<br>運転代行を開業</h1>
-<p>${esc(a.name)}で「代行なう」の看板を掲げませんか。配車アプリと集客の仕組みを、そのまま使えます。</p></div>
+    title: `${a.name}の運転代行の協力会社を募集｜依頼の回し合い｜協力ナウ`,
+    desc: `${a.name}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。紹介料は売上の10%。${a.name}に営業所がある認定業者は${n}社（${ASOF}現在）。`,
+    lds: [crumbs([["協力ナウ", "https://daikounaw.com/" + fcHub], ["福岡県", `https://daikounaw.com/${KYO}-fukuoka.html`], [a.name, "https://daikounaw.com/" + file]])],
+    body: `<style>${FCSS}</style><div class="crumb"><a href="${fcHub}">協力ナウ</a> ＞ <a href="${KYO}-fukuoka.html">福岡県</a> ＞ ${esc(a.name)}</div>
+<div class="cover" style="${FCOV}"><div class="ed">協力ナウ　福岡県 ${esc(a.region)}</div><h1 class="sm">${esc(a.name)}の<br>協力会社を募集</h1>
+<p>${esc(a.name)}の運転代行業者さん、受けきれない依頼を回し合いませんか。</p></div>
 ${COND}
 <div class="sec">
 <h2>${esc(nm)}の運転代行の状況</h2>
@@ -420,14 +429,21 @@ ${COND}
 <p><a href="${fcHub}">全国の都道府県から探す ›</a></p></div>
 ${FCFOOT}` });
 }
-const keepF = new Set([fcHub, ...PREFS.map(([sl]) => `fcnow-${sl}.html`), ...AREAS.map((a) => `fcnow-fukuoka-${a.slug}.html`)]);
+const keepF = new Set([fcHub, ...PREFS.map(([sl]) => `${KYO}-${sl}.html`), ...AREAS.map((a) => `${KYO}-fukuoka-${a.slug}.html`)]);
+// 以前のFCナウのURLを協力ナウへ転送する
+fs.writeFileSync(path.join(ROOT, "_redirects"), [
+  `/fcnow.html /${fcHub} 301`,
+  ...PREFS.map(([sl]) => `/fcnow-${sl}.html /${KYO}-${sl}.html 301`),
+  ...AREAS.map((a) => `/fcnow-fukuoka-${a.slug}.html /${KYO}-fukuoka-${a.slug}.html 301`),
+].join("\n") + "\n");
 
 // 古い地域ページを消す
 const keep = new Set([hubFile, ...AREAS.map((a) => `denwacho-${a.slug}.html`)]);
 const keepK = new Set([kHub, ...AREAS.map((a) => `kyujin-${a.slug}.html`)]);
 for (const f of fs.readdirSync(ROOT)) if (/^denwacho.*\.html$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(ROOT, f));
 for (const f of fs.readdirSync(ROOT)) if (/^kyujin.*\.html$/.test(f) && !keepK.has(f)) fs.unlinkSync(path.join(ROOT, f));
-for (const f of fs.readdirSync(ROOT)) if (/^fcnow.*\.html$/.test(f) && !keepF.has(f)) fs.unlinkSync(path.join(ROOT, f));
+for (const f of fs.readdirSync(ROOT)) if (/^fcnow.*\.html$/.test(f)) fs.unlinkSync(path.join(ROOT, f));
+for (const f of fs.readdirSync(ROOT)) if (/^kyouryoku.*\.html$/.test(f) && !keepF.has(f)) fs.unlinkSync(path.join(ROOT, f));
 
 // サイトマップ
 const smPath = path.join(ROOT, "sitemap.xml");
