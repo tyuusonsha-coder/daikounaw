@@ -108,6 +108,7 @@ function render(c){
   }
   if(own) price+='<p class="pnote">20kmを超えた分は1kmごと300円。高速代は当社負担で無料です。</p>';
   else if(c.price_note) price+='<p class="pnote">'+esc(c.price_note)+'</p>';
+  if(!own && c.campaign) price+='<p class="pnote">'+esc(c.campaign)+'</p>';
   if(!price) price='<p class="pnote">料金はお電話でお問い合わせください</p>';
 
   var cert='';

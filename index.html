@@ -236,6 +236,7 @@ body{background:#060609;color:#efefef;font-family:-apple-system,BlinkMacSystemFo
 .b-call{background:linear-gradient(135deg,#00D26A,#00a050);color:#fff}
 .b-line{background:#06C755;color:#fff}
 .b-go{background:#1b2c4a;color:#8ec0ff;border:1px solid #4A90FF}
+.b-det{background:#22242e;color:#e8eef7;border:1px solid #3a3f4f}
 
 /* ===== 下バー（セクション移動） ===== */
 .botbar{flex:0 0 auto;display:flex;background:#0a0a0e;border-top:1px solid #1c1c24;padding-bottom:env(safe-area-inset-bottom)}
@@ -552,6 +553,7 @@ function paintCoList(){
     if(c.phone)o+='<a class="b-call" href="tel:'+h(c.phone)+'" onclick="event.stopPropagation()">📞 電話</a>';
     if(c.line)o+='<a class="b-line" href="'+h(c.line)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 LINE</a>';
     o+='<a class="b-go" href="yobu.html?co='+encodeURIComponent(c.id)+'" onclick="event.stopPropagation()">🚖 呼ぶ</a>';
+    o+='<a class="b-det" href="g.html?id='+encodeURIComponent(c.id)+'" onclick="event.stopPropagation()">📄 詳細</a>';
     o+='</div></div>';
     return o;
   }).join("");
