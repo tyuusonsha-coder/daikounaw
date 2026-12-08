@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""運転代行の電話帳から、業者1社ごとのページ（gyosha-認定番号.html）を作る。
+
+使い方: python3 tools/make_gyosha.py
+- denwacho-*.html の業者一覧を読み取り、1社1ページを作る（代行ナビの業者詳細ページと同じ考え方）
+- 電話帳の業者名を、その業者のページへのリンクにする
+- sitemap.xml に追加する
+何度実行しても同じ結果になる。
+"""
+import glob, html, os, re, urllib.parse
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+
+CO_RE = re.compile(
+    r'<div class="co"><div class="nm">(?:<a href="gyosha-\d+\.html">)?(.*?)(?:</a>)?</div>\n'
+    r'<div class="sub">(.*?)｜認定番号 第(\d+)号</div>')
+
+
+def read(f):
+    with open(f, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def write(f, s):
+    with open(f, "w", encoding="utf-8") as fh:
+        fh.write(s)
+
+
+def q(s):
+    return urllib.parse.quote(s)
+
+
+# 1. 電話帳から業者を集める
+ops = {}      # 番号 -> dict
+by_page = {}  # 電話帳ページ -> [番号]
+for f in sorted(glob.glob("denwacho-*.html")):
+    s = read(f)
+    city = re.search(r'<div class="cnt">(.*?)　\d+社</div>', s)
+    if not city:
+        continue
+    city = city.group(1)
+    nums = []
+    for m in CO_RE.finditer(s):
+        name, sub, num = html.unescape(m.group(1)), html.unescape(m.group(2)), m.group(3)
+        ops.setdefault(num, {"name": name, "city": sub, "num": num, "page": f, "pcity": city})
+        nums.append(num)
+    by_page[f] = nums
+
+tpl = read("denwacho-kasuga.html")
+head_style = re.search(r"<style>[\s\S]*?</style>", tpl).group(0)
+info = re.search(r'<div class="info">[\s\S]*?</div>\n<div class="note">[\s\S]*?</div>', tpl).group(0)
+
+EXTRA_CSS = """<style>
+.dt{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:14px}
+.dt th,.dt td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.dt th{width:32%;color:var(--tx2);font-weight:700;font-size:12.5px}
+.dt td{font-weight:700}
+</style>"""
+
+
+def page(o):
+    name, city, num = o["name"], o["city"], o["num"]
+    e = html.escape
+    url = "https://daikounaw.com/gyosha-%s.html" % num
+    title = "%s（%s）｜運転代行の電話帳｜代行NOW" % (name, city)
+    desc = ("%sは%sに営業所がある運転代行業者です（福岡県公安委員会認定 第%s号）。"
+            "電話番号・場所の調べ方と、%sのほかの運転代行業者を掲載しています。") % (name, city, num, city)
+    same = [n for n in by_page[o["page"]] if n != num]
+    same_html = "".join('<a href="gyosha-%s.html">%s</a>' % (n, e(ops[n]["name"])) for n in same)
+    crumb_ld = ('{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
+                '{"@type":"ListItem","position":1,"name":"ナウページ","item":"https://daikounaw.com/nowpage.html"},'
+                '{"@type":"ListItem","position":2,"name":"運転代行の電話帳 福岡県版","item":"https://daikounaw.com/denwacho.html"},'
+                '{"@type":"ListItem","position":3,"name":"%s","item":"https://daikounaw.com/%s"},'
+                '{"@type":"ListItem","position":4,"name":"%s","item":"%s"}]}') % (
+        e(o["pcity"]), o["page"], e(name), url)
+    tel_q = "https://www.google.com/search?q=" + q("%s %s 運転代行 電話番号" % (name, city))
+    map_q = "https://www.google.com/maps/search/" + q("%s %s" % (name, city))
+    return f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="theme-color" content="#0a0a0e">
+<meta property="og:site_name" content="代行NOW">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{url}">
+<link rel="canonical" href="{url}">
+<script type="application/ld+json">
+{crumb_ld}
+</script>
+{head_style}
+{EXTRA_CSS}
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <a class="back" href="{o['page']}">← {e(o['pcity'])}の電話帳</a>
+  <div class="brand">ナウ<span>ページ</span>　運転代行の電話帳</div>
+</div>
+<div class="crumb"><a href="nowpage.html">ナウページ</a> ＞ <a href="denwacho.html">運転代行の電話帳</a> ＞ <a href="{o['page']}">{e(o['pcity'])}</a> ＞ {e(name)}</div>
+<div class="cover">
+  <div class="ed">運転代行の電話帳　福岡県版</div>
+  <h1 class="sm">{e(name)}</h1>
+  <p>{e(city)}に営業所がある、福岡県公安委員会認定の運転代行業者です。</p>
+</div>
+<div class="sec">
+<h2>基本情報</h2>
+<table class="dt">
+<tr><th>業者名</th><td>{e(name)}</td></tr>
+<tr><th>営業所の所在地</th><td>{e(city)}</td></tr>
+<tr><th>認定番号</th><td>福岡県公安委員会 第{num}号</td></tr>
+{o.get('rows') or DEFAULT_ROWS}
+</table>
+<div class="acts"><a href="{tel_q}" target="_blank" rel="noopener">電話番号を調べる</a><a href="{map_q}" target="_blank" rel="noopener">地図で探す</a></div>
+</div>
+<div class="sec">
+<h2>{e(o['pcity'])}のほかの運転代行</h2>
+<div class="chips">{same_html or '<span>ほかの掲載業者はありません</span>'}</div>
+<p><a href="{o['page']}">{e(o['pcity'])}の運転代行 電話帳を見る ›</a>　<a href="denwacho.html">福岡県のすべての地域を見る ›</a></p>
+</div>
+{info}
+</div>
+</body>
+</html>
+"""
+
+
+DEFAULT_ROWS = """<tr><th>電話番号</th><td>未掲載（業者の方からのご連絡で掲載します）</td></tr>
+<tr><th>料金・営業時間</th><td>未掲載（各業者へご確認ください）</td></tr>"""
+
+# 掲載元の代行なう運転代行（電話帳の一覧には入っていないため、ここで追加）
+OWN = "901131"
+if OWN not in ops:
+    ops[OWN] = {"name": "代行なう運転代行", "city": "那珂川市", "num": OWN,
+                "page": "denwacho-nakagawa.html", "pcity": "那珂川市",
+                "rows": '''<tr><th>電話番号</th><td><a href="tel:050-1724-3179" style="color:inherit">050-1724-3179</a>（21:00〜翌6:00、金・土は翌7:00まで）</td></tr>
+<tr><th>営業時間</th><td>24時間・年中無休（電話受付時間外はサイトからご依頼ください）</td></tr>
+<tr><th>初乗り料金</th><td>400円（御願有＝アンケートへのご協力をお願いしています）</td></tr>
+<tr><th>追加料金</th><td>1kmごと350円／20km超は1kmごと300円</td></tr>
+<tr><th>その他</th><td>高速代無料・深夜割増なし・迎車料金なし／福岡エリア最安保証</td></tr>
+<tr><th>対応エリア</th><td>福岡市全域・春日市・那珂川市・大野城市・太宰府市ほか</td></tr>
+<tr><th>公式サイト</th><td><a href="https://dnud.jp/" style="color:inherit">https://dnud.jp/</a></td></tr>'''}
+    by_page.setdefault("denwacho-nakagawa.html", []).insert(0, OWN)
+
+# 2. 業者ページを書く
+for o in ops.values():
+    write("gyosha-%s.html" % o["num"], page(o))
+
+# 3. 電話帳の業者名をリンクにする
+for f in by_page:
+    s = read(f)
+    s2 = CO_RE.sub(lambda m: '<div class="co"><div class="nm"><a href="gyosha-%s.html">%s</a></div>\n<div class="sub">%s｜認定番号 第%s号</div>'
+                   % (m.group(3), m.group(1), m.group(2), m.group(3)), s)
+    if ".co .nm a{" not in s2:
+        s2 = s2.replace("</style>", ".co .nm a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}\n</style>", 1)
+    if s2 != s:
+        write(f, s2)
+
+# 4. sitemap.xml
+s = read("sitemap.xml")
+s = re.sub(r"\n  <!-- gyosha -->[\s\S]*?<!-- /gyosha -->", "", s)
+block = "\n  <!-- gyosha -->\n" + "".join(
+    "  <url><loc>https://daikounaw.com/gyosha-%s.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n" % n
+    for n in sorted(ops)) + "  <!-- /gyosha -->"
+s = s.replace("\n</urlset>", block + "\n</urlset>")
+write("sitemap.xml", s)
+print("業者ページ: %d件" % len(ops))
