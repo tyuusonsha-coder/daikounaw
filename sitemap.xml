@@ -3784,4 +3784,9 @@
     <priority>0.6</priority>
   </url>
   <!-- /denwacho -->
+  <!-- navi-pages -->
+  <url><loc>https://daikounaw.com/keisai-ryoukin.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daikounaw.com/kyujin-sagashikata.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://daikounaw.com/app-hikaku.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <!-- /navi-pages -->
 </urlset>
