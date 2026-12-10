@@ -4121,4 +4121,5 @@
     <priority>0.5</priority>
   </url>
   <!-- /nowpages -->
+  <url><loc>https://daikounaw.com/about.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
