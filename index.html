@@ -22,6 +22,23 @@
     }
   }, true);
 </script>
+<script>var CL_K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
+/* 電話ボタンが押された回数を記録（call_logs）。電話は止めずにそのままかける */
+document.addEventListener('click', function(e){
+  var t=e.target;
+  while(t&&t!==document){
+    if(t.tagName==='A'&&(t.getAttribute('href')||'').indexOf('tel:')===0){
+      try{
+        fetch("https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/call_logs",{method:"POST",keepalive:true,
+          headers:{"apikey":CL_K,"Authorization":"Bearer "+CL_K,"Content-Type":"application/json","Prefer":"return=minimal"},
+          body:JSON.stringify({company_id:t.getAttribute('data-co')||null,phone:t.getAttribute('href').slice(4),page:location.pathname})}).catch(function(){});
+      }catch(x){}
+      return;
+    }
+    t=t.parentNode;
+  }
+}, true);
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <meta name="theme-color" content="#060609"/>
 <title>代行NOW（代行ナウ）公式サイト｜福岡の運転代行マッチングアプリ</title>
@@ -307,7 +324,7 @@ textarea,input[type=text],input[type=number],input[type=tel],select{width:100%;b
   <main id="main">
 
     <!-- ⓪ 代行なうに電話 -->
-    <a id="ownbtn" href="tel:05017243179" style="display:flex;align-items:center;gap:12px;margin:10px 12px;background:#ffd23f;border-radius:16px;padding:14px 16px;text-decoration:none;color:#141008;box-shadow:0 4px 14px rgba(255,210,63,.25)">
+    <a id="ownbtn" data-co="daikounaw" href="tel:05017243179" style="display:flex;align-items:center;gap:12px;margin:10px 12px;background:#ffd23f;border-radius:16px;padding:14px 16px;text-decoration:none;color:#141008;box-shadow:0 4px 14px rgba(255,210,63,.25)">
       <span style="font-size:28px;line-height:1">📞</span>
       <span style="flex:1"><span style="display:block;font-size:17px;font-weight:900">代行なうに電話する</span><span style="display:block;font-size:12px;font-weight:800;margin-top:2px">050-1724-3179｜初乗り400円（御願有）・福岡市・近郊</span></span>
       <span style="font-size:20px;font-weight:900">›</span>
@@ -569,7 +586,7 @@ function paintCoList(){
     }
     if(c.campaign)o+='<div class="co-off" style="color:#00D26A">🎉 '+h(c.campaign)+'</div>';
     o+='<div class="co-b">';
-    if(c.phone)o+='<a class="b-call" href="tel:'+h(c.phone)+'" onclick="event.stopPropagation()">📞 電話</a>';
+    if(c.phone)o+='<a class="b-call" data-co="'+h(c.id)+'" href="tel:'+h(c.phone)+'" onclick="event.stopPropagation()">📞 電話</a>';
     if(c.line)o+='<a class="b-line" href="'+h(c.line)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 LINE</a>';
     o+='<a class="b-go" href="yobu.html?co='+encodeURIComponent(c.id)+'" onclick="event.stopPropagation()">🚖 呼ぶ</a>';
     o+='<a class="b-det" href="g.html?id='+encodeURIComponent(c.id)+'" onclick="event.stopPropagation()">📄 詳細</a>';
@@ -691,7 +708,7 @@ function paintLegacy(){
   o+='</div>';
 
   /* CTA */
-  o+='<div style="padding:0 16px 10px"><a href="tel:05017243179" style="display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#ff4d4d,#c81e1e);color:#fff;font-weight:900;font-size:19px;padding:20px;border-radius:18px;text-decoration:none;box-shadow:0 10px 34px rgba(255,77,77,.4)">📞 電話で今すぐ呼ぶ</a></div>';
+  o+='<div style="padding:0 16px 10px"><a data-co="daikounaw" href="tel:05017243179" style="display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#ff4d4d,#c81e1e);color:#fff;font-weight:900;font-size:19px;padding:20px;border-radius:18px;text-decoration:none;box-shadow:0 10px 34px rgba(255,77,77,.4)">📞 電話で今すぐ呼ぶ</a></div>';
   o+='<div style="padding:0 16px"><a href="yobu.html" style="display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#00e5ff,#1aa7c4);color:#041018;font-weight:900;font-size:19px;padding:20px;border-radius:18px;text-decoration:none;box-shadow:0 10px 34px rgba(0,229,255,.4)">🚖 今すぐ配車を呼ぶ</a></div>';
   o+='<div style="padding:10px 16px 0"><a href="https://line.me/ti/p/~kuikkusutsa" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#06c755;color:#fff;font-weight:800;font-size:15px;padding:14px;border-radius:14px;text-decoration:none">💬 LINEで呼ぶ・料金確認</a></div>';
 

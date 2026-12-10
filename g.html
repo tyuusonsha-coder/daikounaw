@@ -60,6 +60,23 @@ a:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 
 <div id="app"><div class="empty">読み込んでいます…</div></div>
 
+<script>var CL_K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
+/* 電話ボタンが押された回数を記録（call_logs）。電話は止めずにそのままかける */
+document.addEventListener('click', function(e){
+  var t=e.target;
+  while(t&&t!==document){
+    if(t.tagName==='A'&&(t.getAttribute('href')||'').indexOf('tel:')===0){
+      try{
+        fetch("https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/call_logs",{method:"POST",keepalive:true,
+          headers:{"apikey":CL_K,"Authorization":"Bearer "+CL_K,"Content-Type":"application/json","Prefer":"return=minimal"},
+          body:JSON.stringify({company_id:t.getAttribute('data-co')||null,phone:t.getAttribute('href').slice(4),page:location.pathname})}).catch(function(){});
+      }catch(x){}
+      return;
+    }
+    t=t.parentNode;
+  }
+}, true);
+</script>
 <script>
 var SB="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
@@ -124,7 +141,7 @@ function render(c){
   var rows='';
   if(areas.length||c.area) rows+='<div><dt>対応エリア</dt><dd>'+(areas.length?'<span class="chips">'+areas.map(function(x){return '<em>'+esc(x)+'</em>';}).join("")+'</span>':esc(c.area))+'</dd></div>';
   if(c.hours) rows+='<div><dt>営業時間</dt><dd>'+esc(c.hours)+'</dd></div>';
-  if(c.phone) rows+='<div><dt>電話番号</dt><dd><a href="tel:'+esc(tel)+'">'+esc(c.phone)+'</a></dd></div>';
+  if(c.phone) rows+='<div><dt>電話番号</dt><dd><a data-co="'+esc(c.id)+'" href="tel:'+esc(tel)+'">'+esc(c.phone)+'</a></dd></div>';
   if(pays.length) rows+='<div><dt>お支払い</dt><dd>'+esc(pays.join("、"))+'</dd></div>';
   if(c.free_cars) rows+='<div><dt>待機台数</dt><dd>'+esc(c.free_cars)+'台</dd></div>';
 
@@ -146,7 +163,7 @@ function render(c){
      '<p class="foot">運営：合同会社中尊社（代行NOW）</p>'+
    '</main>'+
    '<nav class="dock"><div class="in">'+
-     (tel?'<a class="call" href="tel:'+esc(tel)+'">電話で呼ぶ<small>'+esc(c.phone)+'</small></a>':'')+
+     (tel?'<a class="call" data-co="'+esc(c.id)+'" href="tel:'+esc(tel)+'">電話で呼ぶ<small>'+esc(c.phone)+'</small></a>':'')+
      (ln?'<a class="lineb" href="'+esc(ln)+'" target="_blank" rel="noopener">LINE</a>':'')+
    '</div></nav>';
   document.getElementById("app").innerHTML=html;
