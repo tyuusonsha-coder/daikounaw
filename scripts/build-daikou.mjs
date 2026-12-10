@@ -125,6 +125,7 @@ function page({ file, title, desc, lds, body, back = ["nowpage.html", "← ナ�
 <meta property="og:url" content="${url}">
 <link rel="canonical" href="${url}">
 ${lds.map(ld).join("")}<style>${CSS}</style>
+<script src="/calltrack.js" defer></script>
 </head>
 <body>
 <div class="wrap">

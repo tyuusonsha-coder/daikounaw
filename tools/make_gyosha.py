@@ -95,6 +95,7 @@ def page(o):
 </script>
 {head_style}
 {EXTRA_CSS}
+<script src="/calltrack.js" defer></script>
 </head>
 <body>
 <div class="wrap">

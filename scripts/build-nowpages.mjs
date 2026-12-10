@@ -78,6 +78,7 @@ function write(file, { title, desc, lds, body, back, brand }) {
 <meta property="og:url" content="${url}">
 <link rel="canonical" href="${url}">
 ${lds.map(ld).join("")}<style>${CSS}</style>
+<script src="/calltrack.js" defer></script>
 </head>
 <body>
 <div class="wrap">
