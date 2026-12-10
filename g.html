@@ -121,7 +121,7 @@ function render(c){
   var own=(OFF>0&&c.id===OFF_CO);
   if(c.base_fare!=null){
     var bf=own?Math.max(0,(c.base_fare||1900)-OFF):c.base_fare;
-    price='<div class="price"><b>'+yen(bf)+'円</b><span>初乗り'+(own?'（御願有）':'')+(c.per_km!=null?'／以降1kmごと'+yen(c.per_km)+'円':'')+'</span></div>';
+    price='<div class="price"><b>'+yen(bf)+'円</b><span>初乗り'+(own?'（御願有）':'')+(own?'／以降1kmごと350円':(c.per_km!=null?'／以降1kmごと'+yen(c.per_km)+'円':''))+'</span></div>';
   }
   if(own) price+='<p class="pnote">20kmを超えた分は1kmごと300円。高速代は当社負担で無料です。</p>';
   else if(c.price_note) price+='<p class="pnote">'+esc(c.price_note)+'</p>';

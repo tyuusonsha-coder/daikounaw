@@ -176,7 +176,7 @@ function card(c){
       (c.areas&&c.areas.length
         ? '<div class="areas">'+c.areas.map(function(a){return '<span>'+esc(a)+'</span>';}).join('')+'</div>':'')+
       '<div class="kv"><b>営業</b><span>'+esc(c.hours||'お問い合わせください')+'</span></div>'+
-      '<div class="kv"><b>料金</b><span>'+esc(c.price_note||'お問い合わせください')+
+      '<div class="kv"><b>料金</b><span>'+esc((c.id==='daikounaw'?'初乗り400円（御願有）＋1kmごと350円（20km超は1kmごと300円）・高速代無料':c.price_note)||'お問い合わせください')+
         (off?'<em class="offline">🎉 今だけ'+offYen()+'円OFF（お会計から差し引きます）</em>':'')+'</span></div>'+
       '<div class="kv"><b>評価</b>'+stars(c.rating_avg,c.rating_count)+'</div>'+
       (c.pay_methods&&c.pay_methods.length

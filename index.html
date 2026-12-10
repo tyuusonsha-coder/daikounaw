@@ -531,7 +531,7 @@ function upAt(c){return tms(c.updated_at)||tms(c.created_at)}
 function coFare(co,k){
   var n=Math.ceil(k),f;
   if(isOwnCo(co)){
-    f=(co.base_fare||0)+Math.min(n,10)*(co.per_km||0);
+    f=(co.base_fare||0)+Math.min(n,10)*KM2; /* 代行なうは1kmごと350円（20km超は300円） */
     if(n>10)f+=Math.min(n-10,10)*KM2;
     if(n>20)f+=(n-20)*KM3;
   }else{
@@ -596,7 +596,7 @@ function paintCoList(){
     o+='<div class="co-m">'+h(c.pref||"")+(c.area?' · '+h(c.area):'')+dist+'<br>🕐 '+h(c.hours||"営業時間はお問い合わせください")+'　更新 '+h(ago(upAt(c))||"—")+'</div>';
     if(c.base_fare||c.per_km){
       var bf=isOffCo(c)?Math.max(0,(c.base_fare||1900)-OFF):(c.base_fare||0);
-      o+='<div class="co-f">'+((bf>0||c.base_fare>0)?'初乗り'+yen(bf)+(isOffCo(c)?'（御願有）':'')+' · ':'')+'1km'+yen(c.per_km||0)+'</div>';
+      o+='<div class="co-f">'+((bf>0||c.base_fare>0)?'初乗り'+yen(bf)+(isOffCo(c)?'（御願有）':'')+' · ':'')+'1km'+yen(isOwnCo(c)?KM2:(c.per_km||0))+'</div>';
     }
     if(c.campaign)o+='<div class="co-off" style="color:#00D26A">🎉 '+h(c.campaign)+'</div>';
     o+='<div class="co-b">';
