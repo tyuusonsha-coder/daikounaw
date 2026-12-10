@@ -557,6 +557,8 @@ function tier(c){return isFree(c)?(takesOrders(c)?0:1):(c.is_open?2:3)}
 function ranked(){
   var a=companies.filter(matchArea);
   a.sort(function(x,y){
+    /* 代行なう（運営会社）はいつも一番上 */
+    var ow=(y.id===OFF_CO?1:0)-(x.id===OFF_CO?1:0); if(ow)return ow;
     var xf=tier(x), yf=tier(y);
     if(xf!==yf)return xf-yf;
     if(myLL&&x.lat&&x.lng&&y.lat&&y.lng){
@@ -590,7 +592,7 @@ function paintCoList(){
     var dist=(myLL&&c.lat&&c.lng)?('<span> · '+hav(myLL,[c.lat,c.lng]).toFixed(1)+'km</span>'):'';
     var o='<div class="co'+(selId===c.id?' sel':'')+'" id="co-'+h(c.id)+'" onclick="selectCo(\''+h(c.id)+'\')">';
     o+='<div class="co-t"><span class="rank'+(i<3?' top':'')+'">'+(i+1)+'</span>';
-    o+='<span class="co-n">'+h(c.name)+(c.featured?' ⭐':'')+'</span>'+st+'</div>';
+    o+='<span class="co-n">'+h(c.name)+(c.featured?' ⭐':'')+(c.id===OFF_CO?' <span style="font-size:10px;font-weight:800;color:#9aa;border:1px solid #9aa;border-radius:6px;padding:1px 5px">運営会社</span>':'')+'</span>'+st+'</div>';
     o+='<div class="co-m">'+h(c.pref||"")+(c.area?' · '+h(c.area):'')+dist+'<br>🕐 '+h(c.hours||"営業時間はお問い合わせください")+'　更新 '+h(ago(upAt(c))||"—")+'</div>';
     if(c.base_fare||c.per_km){
       var bf=isOffCo(c)?Math.max(0,(c.base_fare||1900)-OFF):(c.base_fare||0);

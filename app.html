@@ -254,6 +254,8 @@ async function loadCos(){
     cos=await r.json(); if(!Array.isArray(cos)) return;
 
     cos.sort(function(a,b){
+      /* 代行なう（運営会社）はいつも一番上 */
+      var ow=(b.id==='daikounaw'?1:0)-(a.id==='daikounaw'?1:0); if (ow) return ow;
       var al=(liveMin(a)>0&&(a.free_cars||0)>0)?1:0, bl=(liveMin(b)>0&&(b.free_cars||0)>0)?1:0;
       if (bl!==al) return bl-al;
       if ((b.is_open?1:0)!==(a.is_open?1:0)) return (b.is_open?1:0)-(a.is_open?1:0);
@@ -280,7 +282,7 @@ async function loadCos(){
     $('rail').innerHTML = cos.length ? cos.slice(0,8).map(function(c){
       var lm=liveMin(c), free=c.free_cars||0, lv=(lm>0&&free>0);
       return '<div class="cc'+(lv?' live':'')+(selId===c.id?' sel':'')+'" data-id="'+esc(c.id)+'">'+
-        '<div class="n">'+esc(c.name)+'</div>'+
+        '<div class="n">'+esc(c.name)+(c.id==='daikounaw'?' <span style="font-size:10px;font-weight:800;color:#9aa;border:1px solid #9aa;border-radius:6px;padding:1px 5px;vertical-align:middle">運営会社</span>':'')+'</div>'+
         '<div class="s'+(lv?'':' off')+'">'+
           (lv?'空車'+free+'台<em>あと'+lm+'分</em>':(c.is_open?'受付中':'受付停止中'))+'</div>'+
         '<div class="r">'+esc(c.price_note||'料金はお問い合わせください')+'</div>'+
