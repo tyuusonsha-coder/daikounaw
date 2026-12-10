@@ -283,7 +283,7 @@ async function loadCompany(){
   try{
     var r=await fetch(SB+'companies?id=eq.'+COMPANY_ID+'&select=name,is_open',{headers:H});
     var d=await r.json();
-    if (d&&d[0]){ $('coName').textContent=d[0].name; isOpen=!!d[0].is_open; paintToggle(); }
+    if (d&&d[0]){ $('coName').textContent=d[0].name; isOpen=!!d[0].is_open; paintToggle(); if(isOpen)startGPS(); }
   }catch(e){}
 }
 function paintToggle(){

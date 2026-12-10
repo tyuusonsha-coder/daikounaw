@@ -445,23 +445,41 @@ function pinIcon(no,lv){
   return L.divIcon({className:"",iconSize:[26,26],iconAnchor:[13,13],
     html:'<div class="pin" style="background:'+col+';color:'+(lv?"#03210f":"#101018")+'">'+no+'</div>'});
 }
+/* 位置が未登録の業者は、対応エリアの文字から「だいたいの場所」に置く（座標はおおよそ） */
+var AREA_LL=[["中洲",33.5935,130.4065],["天神",33.5903,130.3990],["博多駅",33.5897,130.4207],["西新",33.5835,130.3590],
+ ["博多区",33.5910,130.4200],["中央区",33.5890,130.3930],["南区",33.5615,130.4268],["城南区",33.5760,130.3700],
+ ["早良区",33.5815,130.3480],["西区",33.5830,130.3240],["東区",33.6180,130.4170],
+ ["那珂川",33.4995,130.4220],["春日",33.5330,130.4700],["大野城",33.5360,130.4790],["太宰府",33.5130,130.5240],
+ ["筑紫野",33.4960,130.5160],["糸島",33.5570,130.1950],["久留米",33.3190,130.5080],["大川",33.2065,130.3840],
+ ["北九州",33.8835,130.8752],["福岡市",33.5902,130.4017],["博多",33.5910,130.4200]];
+function coLL(c){
+  if(c.lat&&c.lng)return [c.lat,c.lng];
+  var s=(c.area||"")+" "+(c.pref||"")+" "+(c.address||"");
+  for(var i=0;i<AREA_LL.length;i++){
+    if(s.indexOf(AREA_LL[i][0])>=0){
+      var h=0,k=String(c.id||c.name||"");for(var j=0;j<k.length;j++)h=(h*31+k.charCodeAt(j))%997;
+      return [AREA_LL[i][1]+((h%21)-10)*0.0006, AREA_LL[i][2]+((Math.floor(h/21)%21)-10)*0.0007];
+    }
+  }
+  return null;
+}
 function paintMap(){
   if(!map)return;
-  var shown=ranked().filter(function(c){return c.lat&&c.lng}).slice(0,12);
+  var shown=ranked().filter(function(c){var ll=coLL(c);if(ll){c._ll=ll;return true}return false});
   var keep={};
   shown.forEach(function(c,i){
     keep[c.id]=1;
     var lv=isFree(c), ic=pinIcon(i+1,lv);
-    if(marks[c.id]){marks[c.id].setLatLng([c.lat,c.lng]);marks[c.id].setIcon(ic)}
+    if(marks[c.id]){marks[c.id].setLatLng(c._ll);marks[c.id].setIcon(ic)}
     else{
-      marks[c.id]=L.marker([c.lat,c.lng],{icon:ic}).addTo(map);
+      marks[c.id]=L.marker(c._ll,{icon:ic}).addTo(map);
       marks[c.id].on("click",(function(id){return function(){selectCo(id,true)}})(c.id));
     }
   });
   for(var k in marks){if(!keep[k]){map.removeLayer(marks[k]);delete marks[k]}}
-  $("maplabel").textContent = shown.length? "更新の新しい業者 "+shown.length+"社を表示中" : "地図に表示できる業者がまだありません";
+  $("maplabel").textContent = shown.length? shown.length+"社を表示中（位置未登録の業者は対応エリアのあたりに表示）" : "地図に表示できる業者がまだありません";
   if(shown.length&&!myLL){
-    try{map.fitBounds(L.latLngBounds(shown.map(function(c){return [c.lat,c.lng]})).pad(0.35))}catch(e){}
+    try{map.fitBounds(L.latLngBounds(shown.map(function(c){return c._ll})).pad(0.35))}catch(e){}
   }
 }
 function findNear(){
@@ -563,7 +581,7 @@ function selectCo(id,fromMap){
   selId=(selId===id)?null:id;
   paintCoList();
   var c=companies.filter(function(x){return x.id===selId})[0];
-  if(c&&c.lat&&c.lng&&map&&!fromMap)map.panTo([c.lat,c.lng],{animate:true});
+  if(c&&c._ll&&map&&!fromMap)map.panTo(c._ll,{animate:true});
   if(c&&fromMap){var el=$("co-"+c.id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})}
 }
 
