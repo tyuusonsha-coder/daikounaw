@@ -27,6 +27,8 @@
     var t = e.target;
     while (t && t !== document) {
       if (t.tagName === 'A' && (t.getAttribute('href')||'').indexOf('tel:') === 0) {
+        /* 代行なうの番号への電話だけを広告の成果として数える */
+        if ((t.getAttribute('href')||'').replace(/[^0-9]/g,'').indexOf('05017243179') < 0) return;
         gtag('event', 'conversion', {
           'send_to': 'AW-17580686224/SImfCIiF4-YcEJD3j79B',
           'value': 1900.0,
