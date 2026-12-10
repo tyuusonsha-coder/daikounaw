@@ -165,7 +165,7 @@ const FOOT = `<div class="info">
 </div>
 <div class="note">出典：福岡県警察「福岡県公安委員会認定 自動車運転代行業者一覧」（${ASOF}現在）をもとに作成。<a href="${SRC}" target="_blank" rel="noopener" style="color:var(--tx2)">元の一覧（PDF）</a><br>
 業者の都合により営業していない場合があります。料金や営業時間は各業者へご確認ください。<br>
-運営：代行NOW（daikounaw.com）。掲載元の代行なう運転代行（第901131号）も運転代行業者です。</div>`;
+運営：合同会社中尊社（代行NOW・代行なう運転代行 第901131号）</div>`;
 
 // ハブ
 const total = rows.length;
@@ -265,7 +265,7 @@ const KFOOT = `<div class="info">
   <p>運転代行ドライバー・随伴ドライバー・配車係などの求人を、求人ナウに無料で掲載できます。LINEで募集内容をお送りください。</p>
   <a class="cta" href="https://line.me/R/ti/p/@521tfdpi" target="_blank" rel="noopener">LINEで求人を載せる</a>
 </div>
-<div class="note">会社の一覧は、福岡県警察「福岡県公安委員会認定 自動車運転代行業者一覧」（${ASOF}現在）をもとにしています。各社が求人を出しているとは限りません。応募の前に、条件を各社へご確認ください。<br>運営：代行NOW（daikounaw.com）</div>`;
+<div class="note">会社の一覧は、福岡県警察「福岡県公安委員会認定 自動車運転代行業者一覧」（${ASOF}現在）をもとにしています。各社が求人を出しているとは限りません。応募の前に、条件を各社へご確認ください。<br>運営：合同会社中尊社（代行NOW）</div>`;
 const KTOP = (back) => `<style>${KCSS}</style>`;
 const kHub = "kyujin.html";
 page({

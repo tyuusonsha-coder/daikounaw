@@ -104,7 +104,7 @@ const catOf = (t) => {
   return null;
 };
 const score = (e) => (phoneOf(e.tags) ? 2 : 0) + (addrOf(e.tags) ? 1 : 0);
-const FOOT = `<div class="note">掲載データ：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--tx3)">OpenStreetMap</a> contributors（ODbL）。地域の中心から一定の範囲にあるお店・会社を載せているため、となりの市区町村のものが含まれることがあります。掲載内容は最新でない場合があります。<br>掲載・修正・取りやめは無料：<a href="https://line.me/R/ti/p/@521tfdpi" style="color:var(--tx3)">LINEで依頼</a>｜運営：代行NOW</div>`;
+const FOOT = `<div class="note">掲載データ：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--tx3)">OpenStreetMap</a> contributors（ODbL）。地域の中心から一定の範囲にあるお店・会社を載せているため、となりの市区町村のものが含まれることがあります。掲載内容は最新でない場合があります。<br>掲載・修正・取りやめは無料：<a href="https://line.me/R/ti/p/@521tfdpi" style="color:var(--tx3)">LINEで依頼</a>｜運営：合同会社中尊社（代行NOW）</div>`;
 const NB = { back: ["nowpage.html", "← ナウページ"], brand: "ナウ<span>ページ</span>" };
 const areaChips = (cur, pre) => AREAS.map(([g, as]) => `<h3 style="font-size:13px;color:var(--tx2);margin:12px 0 4px">${g === "市" ? "そのほかの市" : g === "町村" ? "町村" : g}</h3><div class="chips">` +
   as.map((a) => { const x = LIST.find((l) => l.name === a[0]); return `<a href="${pre}${x.slug}.html"${x.slug === cur ? ' class="on"' : ""}>${esc(a[0])}</a>`; }).join("") + "</div>").join("");
