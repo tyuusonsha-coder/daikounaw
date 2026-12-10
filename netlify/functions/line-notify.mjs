@@ -33,11 +33,32 @@ export default async () => {
   const text = "【代行NOW】受け手がまだいない予約があります（" + list.length + "件）\n\n" +
     lines.join("\n\n") + "\n\n受けられる方は、このグループに「受けます」と返信してください（先着順）。代行なう（中）から詳細をお送りします。";
 
-  await fetch("https://api.line.me/v2/bot/message/push", {
+  // 中さん（line_settings の admin_user_id）に名前を付けて知らせる。グループの通知を切っていても鳴るように
+  let adminId = "";
+  try {
+    const sr = await fetch(SB + "line_settings?select=value&key=eq.admin_user_id",
+      { headers: { apikey: SK, Authorization: "Bearer " + SK } });
+    const rows = sr.ok ? await sr.json() : [];
+    if (Array.isArray(rows) && rows[0] && /^U[0-9a-f]{32}$/.test(rows[0].value || "")) adminId = rows[0].value;
+  } catch (e) {}
+
+  const body = adminId
+    ? { type: "textV2", text: "{admin}\n" + text.slice(0, 4800).replace(/\{/g, "{{").replace(/\}/g, "}}"),
+        substitution: { admin: { type: "mention", mentionee: { type: "user", userId: adminId } } } }
+    : { type: "text", text: text.slice(0, 4900) };
+  let pr = await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN },
-    body: JSON.stringify({ to: GROUP, messages: [{ type: "text", text: text.slice(0, 4900) }] }),
+    body: JSON.stringify({ to: GROUP, messages: [body] }),
   });
+  // メンション付きで送れなかったときは、普通の文で送り直す
+  if (!pr.ok && adminId) {
+    pr = await fetch("https://api.line.me/v2/bot/message/push", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN },
+      body: JSON.stringify({ to: GROUP, messages: [{ type: "text", text: text.slice(0, 4900) }] }),
+    });
+  }
   return new Response("sent " + list.length);
 };
 

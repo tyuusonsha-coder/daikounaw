@@ -1,6 +1,7 @@
 // LINE Messaging API の Webhook（福岡代行ネットワーク用）
 // ・ボットがグループに招待されたら、そのグループIDを返信する
 // ・グループで「グループID」と送ると、IDを返信する
+// ・「わたしのID」と送ると、送った人のLINEのIDを返信する（自動投稿のメンション用）
 import crypto from "node:crypto";
 
 const TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN || "";
@@ -38,6 +39,12 @@ export default async (req) => {
     } else if (ev.type === "message" && ev.message && ev.message.type === "text" &&
                ev.message.text.trim() === "グループID" && gid) {
       await reply(ev.replyToken, "グループID：\n" + gid);
+    } else if (ev.type === "message" && ev.message && ev.message.type === "text" &&
+               ev.message.text.trim() === "わたしのID") {
+      // 自動投稿で名前を付けて知らせる（メンション）相手のIDを調べる用
+      await reply(ev.replyToken, src.userId
+        ? "あなたのLINEのID：\n" + src.userId
+        : "IDを取得できませんでした。スマホのLINEアプリから送ってください。");
     }
   }
   return new Response("ok");
