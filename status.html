@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>空車・受付の切り替え｜代行NOW 業者用</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0B1220;color:#E8EEF7;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;padding:20px 16px 40px;max-width:520px;margin:0 auto}
+h1{font-size:19px;margin:6px 0 4px}
+.sub{font-size:12px;color:#8FA3BF;line-height:1.6;margin-bottom:16px}
+label{display:block;font-size:12px;color:#8FA3BF;font-weight:700;margin:12px 0 6px}
+select,input{width:100%;font-size:16px;padding:13px;border-radius:12px;border:1px solid #22385A;background:#142338;color:#E8EEF7}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:17px;font-size:17px;font-weight:900;margin-top:12px;cursor:pointer}
+.free{background:#2ECC71;color:#04210f}.open{background:#FFB020;color:#2a1a00}.off{background:#2a3446;color:#E8EEF7}
+.go{background:#00e5ff;color:#041018}
+.card{background:#142338;border:1px solid #22385A;border-radius:16px;padding:16px;margin-top:14px}
+.now{font-size:15px;font-weight:900}
+.msg{font-size:13px;margin-top:12px;line-height:1.6}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1>空車・受付の切り替え</h1>
+<div class="sub">代行NOWに掲載している業者さま専用のページです。押すとすぐ、代行NOWの業者一覧の表示が変わります。</div>
+
+<div id="login" class="card">
+  <label>業者名</label>
+  <select id="co"><option value="">読み込み中…</option></select>
+  <label>登録した電話番号</label>
+  <input id="tel" type="tel" inputmode="tel" placeholder="例：092-000-0000">
+  <button class="btn go" onclick="enter()">開く</button>
+  <div id="lmsg" class="msg"></div>
+</div>
+
+<div id="panel" class="hide">
+  <div class="card">
+    <div id="cname" style="font-size:13px;color:#8FA3BF"></div>
+    <div id="now" class="now" style="margin-top:4px"></div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div><label>空車の台数</label>
+        <select id="cars"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label>空車の表示時間</label>
+        <select id="hrs"><option value="1">1時間</option><option value="3" selected>3時間</option><option value="6">6時間</option></select></div>
+    </div>
+    <button class="btn free" onclick="setSt('free')">🟢 空車にする</button>
+    <div class="sub" style="margin:6px 0 0">表示時間が過ぎると、自動で「受付中」に戻ります。</div>
+    <button class="btn open" onclick="setSt('open')">🟡 受付中（満車・予約なら受ける）</button>
+    <button class="btn off" onclick="setSt('off')">⚫ 受付停止（今日は終わり・休み）</button>
+    <div id="pmsg" class="msg"></div>
+  </div>
+  <div class="sub" style="margin-top:14px">このページをホーム画面に追加しておくと、次から業者名と電話番号の入力がいりません。<br>
+  <a href="https://daikounaw.com/" style="color:#00e5ff">代行NOWの一覧を見る ›</a></div>
+</div>
+
+<script>
+var SB="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
+var SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
+var H={"apikey":SK,"Authorization":"Bearer "+SK,"Content-Type":"application/json","Prefer":"return=representation"};
+var cos=[], me=null;
+function $(i){return document.getElementById(i)}
+function dg(s){return String(s||"").replace(/[^0-9]/g,"")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+async function load(){
+  try{
+    var r=await fetch(SB+"companies?select=*&order=name.asc",{headers:H});
+    cos=await r.json(); if(!Array.isArray(cos))cos=[];
+  }catch(e){cos=[]}
+  var o='<option value="">選んでください</option>';
+  cos.forEach(function(c){o+='<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'});
+  $("co").innerHTML=o;
+  var q=new URLSearchParams(location.search).get("id")||ls("st_id");
+  if(q)$("co").value=q;
+  var t=ls("st_tel"); if(t)$("tel").value=t;
+  if(q&&t)enter(true);
+}
+function enter(auto){
+  var id=$("co").value, t=dg($("tel").value);
+  var c=cos.filter(function(x){return String(x.id)===id})[0];
+  if(!c){if(!auto)$("lmsg").textContent="業者名を選んでください。";return}
+  if(!t||dg(c.phone).slice(-8)!==t.slice(-8)){
+    if(!auto)$("lmsg").innerHTML="電話番号が登録内容と合いません。<br>分からない場合は、代行なう（中）にLINEでご連絡ください。";
+    return;
+  }
+  me=c; ls("st_id",id); ls("st_tel",$("tel").value);
+  $("login").className="hide"; $("panel").className="";
+  paint();
+}
+function liveMin(c){if(!c.appeal_until)return 0;var m=Math.ceil((new Date(c.appeal_until).getTime()-Date.now())/60000);return m>0?m:0}
+function paint(){
+  $("cname").textContent=me.name;
+  var s;
+  if(me.is_open&&(me.free_cars||0)>0&&(me.appeal_until===undefined||liveMin(me)>0))
+    s="🟢 今の表示：空車"+me.free_cars+"台"+(liveMin(me)?"（あと"+liveMin(me)+"分）":"");
+  else if(me.is_open) s="🟡 今の表示：受付中";
+  else s="⚫ 今の表示：受付停止";
+  $("now").textContent=s;
+}
+async function patch(body){
+  try{
+    var r=await fetch(SB+"companies?id=eq."+encodeURIComponent(me.id),{method:"PATCH",headers:H,body:JSON.stringify(body)});
+    if(r.status<200||r.status>=300)return null;
+    var d=await r.json(); return (Array.isArray(d)&&d[0])?d[0]:null;
+  }catch(e){return null}
+}
+async function setSt(k){
+  $("pmsg").textContent="切り替えています…";
+  var now=new Date(), b={status_updated_at:now.toISOString()};
+  if(k==="free"){
+    b.is_open=true; b.free_cars=Number($("cars").value);
+    b.appeal_until=new Date(now.getTime()+Number($("hrs").value)*3600000).toISOString();
+  }else{
+    b.is_open=(k==="open"); b.free_cars=0; b.appeal_until=null;
+  }
+  var d=await patch(b);
+  if(!d){var b2=Object.assign({},b);delete b2.status_updated_at;d=await patch(b2)}
+  if(!d){$("pmsg").textContent="切り替えられませんでした。少し時間をおいて、もう一度お試しください。";return}
+  me=d; paint(); $("pmsg").textContent="切り替えました。";
+}
+load();
+</script>
+</body>
+</html>

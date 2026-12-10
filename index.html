@@ -487,7 +487,8 @@ function hav(a,b){
 /* ===================== 業者 ===================== */
 function isOwnCo(co){return co&&co.id===OFF_CO}
 function isOffCo(co){return OFF>0&&isOwnCo(co)}
-function isFree(c){return !!(c.is_open&&(c.free_cars||0)>0)}
+function apLive(c){if(c.appeal_until===undefined)return true;if(!c.appeal_until)return false;return new Date(c.appeal_until).getTime()>Date.now()}
+function isFree(c){return !!(c.is_open&&(c.free_cars||0)>0&&apLive(c))}
 function upAt(c){return tms(c.updated_at)||tms(c.created_at)}
 function coFare(co,k){
   var n=Math.ceil(k),f;
