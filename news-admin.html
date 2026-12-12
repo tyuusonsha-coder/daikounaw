@@ -64,7 +64,7 @@ if(!body){msg("本文を入力してください",false);return;}
 try{
 var r=await fetch(SB+"rpc/post_news",{method:"POST",headers:H,body:JSON.stringify({pin:pin,body:body})});
 if(r.ok){
-try{localStorage.setItem("dn_pin",pin)}catch(e){}
+try{localStorage.setItem("dn_pin",pin);localStorage.setItem("ordkey_admin",pin)}catch(e){}
 document.getElementById("body").value="";
 msg("投稿しました！サイトに反映されています。",true);
 load();
@@ -79,7 +79,7 @@ if(!confirm("このお知らせを削除しますか？"))return;
 var pin=document.getElementById("pin").value.trim();
 try{
 var r=await fetch(SB+"rpc/delete_news",{method:"POST",headers:H,body:JSON.stringify({pin:pin,news_id:id})});
-if(r.ok){msg("削除しました",true);load();}
+if(r.ok){try{localStorage.setItem("ordkey_admin",pin)}catch(e){}msg("削除しました",true);load();}
 else msg("削除に失敗しました（暗証番号を確認してください）",false);
 }catch(e){msg("通信エラー",false);}
 }

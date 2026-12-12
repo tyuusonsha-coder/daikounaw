@@ -422,8 +422,8 @@ async function sbDel(t,id){try{await fetch(SB+t+"?id=eq."+id,{method:"DELETE",he
 var uid=lsGet("dn_uid");if(!uid){uid=Math.random().toString(36).slice(2,10);lsSet("dn_uid",uid)}
 /* 掲示板の投稿を消すための合言葉。この端末だけが持ち、サーバーには暗号化して保存される */
 var pkey=lsGet("dn_pkey");if(!pkey){try{var _a=new Uint8Array(16);crypto.getRandomValues(_a);pkey=Array.prototype.map.call(_a,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}catch(e){pkey=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36))}lsSet("dn_pkey",pkey)}
-/* 中さんの端末（受注画面で暗証番号を入れたことがある端末）では、どの投稿も消せる */
-function adminKey(){return lsGet("ordkey_admin")||""}
+/* 中さんの端末（お知らせ管理か自社の受注画面で暗証番号を入れたことがある端末）では、どの投稿も消せる */
+function adminKey(){return lsGet("ordkey_admin")||lsGet("ordkey_c_daikounaw")||""}
 var role=lsGet("dn_role")||"customer";
 var bbsName=lsGet("dn_name")||"";
 var companies=[], selId=null, areaFilter="", myLL=null;
