@@ -1,3 +1,10 @@
+# 依頼の守り（2026-12）：古い受注画面と古い呼び出し画面は、新しい画面へ転送する
+/uketsuke.html /jutyu.html 301!
+/board.html /jutyu.html 301!
+/board3.html /jutyu.html 301!
+/board4.html /jutyu.html 301!
+/driver.html /jutyu.html 301!
+/order.html /yobu.html 301!
 /fcnow.html /kyouryoku.html 301
 /fcnow-hokkaido.html /kyouryoku-hokkaido.html 301
 /fcnow-aomori.html /kyouryoku-aomori.html 301

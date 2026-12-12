@@ -20,11 +20,18 @@ export default async () => {
   // 1分ごとに実行するので、「90秒〜150秒前に受付」の分だけを拾う（同じ予約を何度も送らないため）
   const from = new Date(now - 150 * 1000).toISOString();
   const to = new Date(now - 90 * 1000).toISOString();
-  const url = SB + "orders?select=id,pickup,dropoff,km,price,created_at" +
-    "&status=in.(open,pending)&created_at=gte." + encodeURIComponent(from) +
-    "&created_at=lt." + encodeURIComponent(to) + "&order=created_at.asc";
-  const r = await fetch(url, { headers: { apikey: SK, Authorization: "Bearer " + SK } });
-  const list = r.ok ? await r.json() : [];
+  // 依頼の表は直接読めないので、名前・電話を返さない関数 recent_orders で新しい分を取り、ここで絞る
+  const r = await fetch(SB + "rpc/recent_orders", {
+    method: "POST",
+    headers: { apikey: SK, Authorization: "Bearer " + SK, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_limit: 50 }),
+  });
+  const got = r.ok ? await r.json() : [];
+  const fromT = Date.parse(from), toT = Date.parse(to);
+  const list = (Array.isArray(got) ? got : [])
+    .filter((o) => (o.status === "open" || o.status === "pending") &&
+      Date.parse(o.created_at) >= fromT && Date.parse(o.created_at) < toT)
+    .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
   if (!Array.isArray(list) || list.length === 0) return new Response("none");
 
   const lines = list.map((o) =>

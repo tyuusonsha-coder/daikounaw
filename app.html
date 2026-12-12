@@ -324,7 +324,7 @@ function rel(iso){
 var feed=[], fi=0;
 async function loadFeed(){
   try{
-    var r=await fetch(SB+'orders?select=id,pickup,dropoff,price,status,created_at&order=created_at.desc&limit=6',{headers:H});
+    var r=await fetch(SB+'rpc/recent_orders',{method:'POST',headers:H,body:JSON.stringify({p_limit:6})});
     var d=await r.json();
     feed=Array.isArray(d)?d:[];
     showTick();

@@ -413,6 +413,7 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
 async function sbGet(t,q){try{var r=await fetch(SB+t+"?"+(q||""),{headers:H});return await r.json()}catch(e){return[]}}
+async function sbRpc(f,d){try{var r=await fetch(SB+"rpc/"+f,{method:"POST",headers:H,body:JSON.stringify(d||{})});return await r.json()}catch(e){return[]}}
 async function sbPost(t,d){try{var r=await fetch(SB+t,{method:"POST",headers:H,body:JSON.stringify(d)});return await r.json()}catch(e){return null}}
 async function sbPatch(t,id,d){try{await fetch(SB+t+"?id=eq."+id,{method:"PATCH",headers:H,body:JSON.stringify(d)})}catch(e){}}
 async function sbDel(t,id){try{await fetch(SB+t+"?id=eq."+id,{method:"DELETE",headers:H})}catch(e){}}
@@ -624,8 +625,8 @@ function areaTxt(s){
 async function loadJobs(){
   try{
     var since=new Date(Date.now()-3*3600*1000).toISOString();
-    var d=await sbGet("orders","select=id,pickup,dropoff,km,price,created_at&status=eq.pending&created_at=gte."+since+"&order=created_at.desc&limit=5");
-    jobs=Array.isArray(d)?d:[];
+    var d=await sbRpc("recent_orders",{p_limit:30});
+    jobs=(Array.isArray(d)?d:[]).filter(function(o){return o.status==="pending"&&o.created_at>=since;}).slice(0,5);
   }catch(e){jobs=[]}
   jobsLoaded=true;
   paintLegacy();
@@ -813,7 +814,7 @@ function paintLegacy(){
     o+='<button class="btn-main" onclick="submitCompany()" style="margin-top:6px">この内容で無料登録する</button></div>';
   }
   o+='</div>';
-  o+='<div style="padding:14px 16px 10px;text-align:center"><a href="uketsuke.html" style="font-size:12px;color:#3ddc84;text-decoration:underline">🚖 受注ボード（登録業者様用）›</a></div>';
+  o+='<div style="padding:14px 16px 10px;text-align:center"><a href="jutyu.html" style="font-size:12px;color:#3ddc84;text-decoration:underline">🚖 受注ボード（登録業者様用）›</a></div>';
 
   /* SEO本文 */
   o+='<div style="margin:8px 16px 24px;padding:18px;background:#0a0a0e;border:1px solid #1c1c24;border-radius:16px;line-height:1.9;font-size:12px;color:#9a9aa6">';
