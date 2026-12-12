@@ -77,7 +77,7 @@ async function checkCode(){
   resultEl.innerHTML='<div class="spin">確認中…</div>';
   var rows;
   try{
-    var r=await fetch(SB+"coupons?code=eq."+encodeURIComponent(code)+"&select=*",{headers:H});
+    var r=await fetch(SB+"rpc/check_coupon",{method:"POST",headers:H,body:JSON.stringify({p_code:code})});
     rows=await r.json();
   }catch(e){ rows=null; }
 
@@ -93,13 +93,13 @@ async function checkCode(){
   // 有効
   resultEl.innerHTML='<div class="card ok"><div class="icon">✅</div><div class="st">有効なクーポン</div><div class="prize">'+(c.prize||"")+'</div><div class="meta">発行日時：'+fmtDate(c.created_at)+'</div></div>'+
     '<button class="usebtn" id="useBtn">このクーポンを使用済みにする</button>';
-  document.getElementById("useBtn").addEventListener("click",function(){ markUsed(c.id, this); });
+  document.getElementById("useBtn").addEventListener("click",function(){ markUsed(code, this); });
 }
 
-async function markUsed(id, btn){
+async function markUsed(code, btn){
   if(btn){ btn.disabled=true; btn.textContent="処理中…"; }
   try{
-    await fetch(SB+"coupons?id=eq."+id,{method:"PATCH",headers:H,body:JSON.stringify({used:true,used_at:new Date().toISOString()})});
+    await fetch(SB+"rpc/use_coupon",{method:"POST",headers:H,body:JSON.stringify({p_code:code})});
   }catch(e){}
   checkCode(); // 再確認して「使用済み」表示に更新
 }

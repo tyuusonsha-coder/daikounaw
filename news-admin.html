@@ -29,7 +29,7 @@ textarea{min-height:110px;line-height:1.6;resize:vertical}
 </head><body>
 <div id="app">
 <h1>📢 お知らせ<span>管理</span></h1>
-<div class="pinrow"><input type="tel" id="pin" placeholder="PIN（4桁）" maxlength="8"></div>
+<div class="pinrow"><input type="tel" id="pin" placeholder="暗証番号（受注画面と同じ）" maxlength="8"></div>
 <div class="tpl">
 <button onclick="tpl(0)">本日営業</button>
 <button onclick="tpl(1)">空車あり</button>
@@ -55,11 +55,11 @@ var TPLS=[
 ];
 function tpl(i){document.getElementById("body").value=TPLS[i];}
 function msg(t,ok){var m=document.getElementById("msg");m.textContent=t;m.className="msg "+(ok?"ok":"ng");}
-try{var sp=localStorage.getItem("dn_pin");if(sp)document.getElementById("pin").value=sp;}catch(e){}
+try{var sp=localStorage.getItem("ordkey_admin")||localStorage.getItem("dn_pin");if(sp)document.getElementById("pin").value=sp;}catch(e){}
 async function post(){
 var pin=document.getElementById("pin").value.trim();
 var body=document.getElementById("body").value.trim();
-if(!pin){msg("PINを入力してください",false);return;}
+if(!pin){msg("暗証番号を入力してください",false);return;}
 if(!body){msg("本文を入力してください",false);return;}
 try{
 var r=await fetch(SB+"rpc/post_news",{method:"POST",headers:H,body:JSON.stringify({pin:pin,body:body})});
@@ -70,7 +70,7 @@ msg("投稿しました！サイトに反映されています。",true);
 load();
 }else{
 var e=await r.json();
-msg(e.message&&e.message.indexOf("PIN")>=0?"PINが違います":"投稿に失敗しました",false);
+msg(e.message&&e.message.indexOf("PIN")>=0?"暗証番号が違います（受注画面と同じ番号です）":"投稿に失敗しました",false);
 }
 }catch(e){msg("通信エラー。電波を確認してもう一度。",false);}
 }
@@ -80,7 +80,7 @@ var pin=document.getElementById("pin").value.trim();
 try{
 var r=await fetch(SB+"rpc/delete_news",{method:"POST",headers:H,body:JSON.stringify({pin:pin,news_id:id})});
 if(r.ok){msg("削除しました",true);load();}
-else msg("削除に失敗しました（PIN確認）",false);
+else msg("削除に失敗しました（暗証番号を確認してください）",false);
 }catch(e){msg("通信エラー",false);}
 }
 async function load(){

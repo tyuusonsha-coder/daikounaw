@@ -420,6 +420,10 @@ async function sbDel(t,id){try{await fetch(SB+t+"?id=eq."+id,{method:"DELETE",he
 
 /* ===================== 状態 ===================== */
 var uid=lsGet("dn_uid");if(!uid){uid=Math.random().toString(36).slice(2,10);lsSet("dn_uid",uid)}
+/* 掲示板の投稿を消すための合言葉。この端末だけが持ち、サーバーには暗号化して保存される */
+var pkey=lsGet("dn_pkey");if(!pkey){try{var _a=new Uint8Array(16);crypto.getRandomValues(_a);pkey=Array.prototype.map.call(_a,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}catch(e){pkey=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36))}lsSet("dn_pkey",pkey)}
+/* 中さんの端末（受注画面で暗証番号を入れたことがある端末）では、どの投稿も消せる */
+function adminKey(){return lsGet("ordkey_admin")||""}
 var role=lsGet("dn_role")||"customer";
 var bbsName=lsGet("dn_name")||"";
 var companies=[], selId=null, areaFilter="", myLL=null;
@@ -902,7 +906,7 @@ function paintBattle(){
     });
     o+='<button onclick="replyId=replyId===\''+p.id+'\'?null:\''+p.id+'\';replyTxt=\'\';paintBattle()">💬 レス'+(reps.length>0?' '+reps.length:'')+'</button>';
     o+='<button onclick="share(\''+p.id+'\')">📤</button>';
-    if(isMe)o+='<button onclick="delPost(\''+p.id+'\')" style="margin-left:auto">🗑</button>';
+    if(isMe||adminKey())o+='<button onclick="delPost(\''+p.id+'\')" style="margin-left:auto">🗑</button>';
     o+='</div>';
     if(replyId===p.id)o+='<div class="reply-box"><input id="rtxt" placeholder="No.'+noMap[p.id]+'にレス…"><button class="btn-sub" onclick="replyTxt=document.getElementById(\'rtxt\').value;doReply(\''+p.id+'\')">送信</button></div>';
     o+='</div>';
@@ -919,23 +923,28 @@ function bbsWrite(){
 }
 async function submitPost(){
   if(!compTxt.trim())return;
-  await sbPost("posts",{id:"p"+Date.now()+Math.random().toString(36).slice(2,5),role:role,uid:uid,name:bbsName,text:compTxt.trim(),reactions:{},reacted_by:{},created_at:Date.now()});
+  try{
+    var r=await fetch(SB+"rpc/create_post",{method:"POST",headers:H,body:JSON.stringify({p_role:role,p_uid:uid,p_name:bbsName,p_text:compTxt.trim(),p_key:pkey})});
+    if(!r.ok){var e=null;try{e=await r.json()}catch(x){}alert((e&&e.message)||"投稿できませんでした。少し時間をおいて、もう一度お試しください。");return}
+  }catch(x){alert("投稿できませんでした。電波を確認して、もう一度お試しください。");return}
   compTxt="";loadPosts();
 }
 async function doReact(pid,key){
-  var p=posts.filter(function(x){return x.id===pid})[0];if(!p)return;
-  var rb=Object.assign({},p.reacted_by||{}), rs=Object.assign({},p.reactions||{});
-  var prev=rb[uid];
-  if(prev===key){delete rb[uid];rs[key]=Math.max(0,(rs[key]||1)-1)}
-  else{if(prev)rs[prev]=Math.max(0,(rs[prev]||1)-1);rb[uid]=key;rs[key]=(rs[key]||0)+1}
-  await sbPatch("posts",pid,{reactions:rs,reacted_by:rb});loadPosts();
+  /* サーバー側で1件ずつ足し引きする（同じものをもう一度押すと外れ、別のものは付け替え） */
+  await sbRpc("react_post",{p_id:pid,p_uid:uid,p_key:key});loadPosts();
 }
 async function doReply(pid){
   if(!replyTxt.trim())return;
   await sbPost("replies",{id:"r"+Date.now()+Math.random().toString(36).slice(2,5),post_id:pid,role:role,uid:uid,name:bbsName,text:replyTxt.trim(),created_at:Date.now()});
   replyTxt="";replyId=null;loadPosts();
 }
-async function delPost(pid){await sbDel("posts",pid);loadPosts()}
+async function delPost(pid){
+  if(!confirm("この書き込みを削除しますか？"))return;
+  var p=posts.filter(function(x){return x.id===pid})[0];
+  var keys=[];if(p&&p.uid===uid)keys.push(pkey);if(adminKey())keys.push(adminKey());
+  for(var i=0;i<keys.length;i++){if(await sbRpc("delete_post",{p_id:pid,p_key:keys[i]})===true){loadPosts();return}}
+  alert("この書き込みは削除できませんでした。\n2026年12月より前の書き込みは、お手数ですが運営までご連絡ください。");
+}
 function share(pid){
   var p=posts.filter(function(x){return x.id===pid})[0];if(!p)return;
   var rc=p.role==="customer"?"🍺お客":"🚘運転手";
