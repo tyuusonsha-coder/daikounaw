@@ -11,6 +11,8 @@ const SRC = fs.readFileSync(path.join(ROOT, "data/daikou/raw/fukuoka.source"), "
 const txt = fs.readFileSync(RAW, "utf8");
 
 const OWN = { nintei: "901131", tel: "050-1724-3179", url: "https://dnud.jp/" };
+// 業者さんから連絡をもらって電話番号・料金を載せている業者（無料掲載）。業者ページは tools/make_gyosha.py が同じファイルを読む
+const LISTED = JSON.parse(fs.readFileSync(path.join(ROOT, "data/daikou/listed.json"), "utf8"));
 
 // ---------- 読み取り ----------
 const z2h = (s) => s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
@@ -146,6 +148,12 @@ const card = (r) => {
     return `<div class="co pr"><div class="nm"><span class="tag">掲載元</span>${esc(r.name)}</div>
 <div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号｜初乗り400円（御願有）</div>
 <div class="acts"><a class="tel" href="tel:${OWN.tel}">電話する</a><a href="${OWN.url}">ホームページ</a></div></div>`;
+  }
+  const L = LISTED[r.nintei];
+  if (L) {
+    return `<div class="co"><div class="nm">${esc(r.name)}</div>
+<div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号｜${esc(L.fare)}</div>
+<div class="acts"><a class="tel" href="tel:${L.tel}" data-co="${L.company_id}">電話する</a><a href="gyosha-${r.nintei}.html">料金・営業時間</a></div></div>`;
   }
   return `<div class="co"><div class="nm">${esc(r.name)}</div>
 <div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号</div>

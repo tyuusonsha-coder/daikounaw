@@ -7,7 +7,7 @@
 - sitemap.xml に追加する
 何度実行しても同じ結果になる。
 """
-import glob, html, os, re, urllib.parse
+import glob, html, json, os, re, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -62,10 +62,13 @@ EXTRA_CSS = """<style>
 def page(o):
     name, city, num = o["name"], o["city"], o["num"]
     e = html.escape
+    L = LISTED.get(num)
     url = "https://daikounaw.com/gyosha-%s.html" % num
     title = "%s（%s）｜運転代行の電話帳｜代行NOW" % (name, city)
     desc = ("%sは%sに営業所がある運転代行業者です（福岡県公安委員会認定 第%s号）。"
             "電話番号・場所の調べ方と、%sのほかの運転代行業者を掲載しています。") % (name, city, num, city)
+    if L:
+        desc = desc.replace("電話番号・場所の調べ方と、", "電話番号・料金・営業時間と、")
     same = [n for n in by_page[o["page"]] if n != num]
     same_html = "".join('<a href="gyosha-%s.html">%s</a>' % (n, e(ops[n]["name"])) for n in same)
     crumb_ld = ('{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
@@ -76,6 +79,8 @@ def page(o):
         e(o["pcity"]), o["page"], e(name), url)
     tel_q = "https://www.google.com/search?q=" + q("%s %s 運転代行 電話番号" % (name, city))
     map_q = "https://www.google.com/maps/search/" + q("%s %s" % (name, city))
+    tel_a = ('<a href="%s" target="_blank" rel="noopener">電話番号を調べる</a>' % tel_q if not L else
+             '<a class="tel" href="tel:%s" data-co="%s">電話する</a>' % (L["tel"], L["company_id"]))
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -115,9 +120,9 @@ def page(o):
 <tr><th>業者名</th><td>{e(name)}</td></tr>
 <tr><th>営業所の所在地</th><td>{e(city)}</td></tr>
 <tr><th>認定番号</th><td>福岡県公安委員会 第{num}号</td></tr>
-{o.get('rows') or DEFAULT_ROWS}
+{o.get('rows') or listed_rows(L) or DEFAULT_ROWS}
 </table>
-<div class="acts"><a href="{tel_q}" target="_blank" rel="noopener">電話番号を調べる</a><a href="{map_q}" target="_blank" rel="noopener">地図で探す</a></div>
+<div class="acts">{tel_a}<a href="{map_q}" target="_blank" rel="noopener">地図で探す</a></div>
 </div>
 <div class="sec">
 <h2>{e(o['pcity'])}のほかの運転代行</h2>
@@ -133,6 +138,24 @@ def page(o):
 
 DEFAULT_ROWS = """<tr><th>電話番号</th><td>未掲載（業者の方からのご連絡で掲載します）</td></tr>
 <tr><th>料金・営業時間</th><td>未掲載（各業者へご確認ください）</td></tr>"""
+
+# 業者さんから連絡をもらって載せている情報（無料掲載）。電話帳の地域ページは scripts/build-daikou.mjs が同じファイルを読む
+with open("data/daikou/listed.json", encoding="utf-8") as fh:
+    LISTED = json.load(fh)
+
+
+def listed_rows(L):
+    if not L:
+        return ""
+    e = html.escape
+    return ('<tr><th>電話番号</th><td><a href="tel:%s" data-co="%s" style="color:inherit">%s</a></td></tr>\n'
+            '<tr><th>営業時間</th><td>%s</td></tr>\n'
+            '<tr><th>初乗り料金</th><td>%s</td></tr>\n'
+            '<tr><th>追加料金</th><td>%s</td></tr>\n'
+            '<tr><th>対応エリア</th><td>%s</td></tr>\n'
+            '<tr><th>料金の決まり</th><td>%s</td></tr>') % (
+        L["tel"], L["company_id"], L["tel"], e(L["hours"]), e(L["fare"].replace("初乗り", "")), e(L["per_km"]),
+        e(L["area"]), "<br>".join(e(x) for x in L["notes"]))
 
 # 掲載元の代行なう運転代行（電話帳の一覧には入っていないため、ここで追加）
 OWN = "901131"
