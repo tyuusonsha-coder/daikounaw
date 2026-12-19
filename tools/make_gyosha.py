@@ -101,6 +101,7 @@ def page(o):
 {head_style}
 {EXTRA_CSS}
 <script src="/calltrack.js" defer></script>
+<script src="/touroku.js" defer></script>
 </head>
 <body>
 <div class="wrap">

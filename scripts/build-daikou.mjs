@@ -128,6 +128,7 @@ function page({ file, title, desc, lds, body, back = ["nowpage.html", "← ナ�
 <link rel="canonical" href="${url}">
 ${lds.map(ld).join("")}<style>${CSS}</style>
 <script src="/calltrack.js" defer></script>
+<script src="/touroku.js" defer></script>
 </head>
 <body>
 <div class="wrap">
