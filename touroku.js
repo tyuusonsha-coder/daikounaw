@@ -14,7 +14,8 @@
   function num(s){var m=String(s||"").replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xfee0)}).match(/(\d{6})/);return m?m[1]:""}
   function yen(n){return Number(n).toLocaleString("ja-JP")}
   function fare(c){
-    if(c.price_note&&c.price_note.length<=30)return c.price_note;
+    /* price_note は料金の書き方（円を含む短い文）のときだけ使う。中のメモが出ないように */
+    if(c.price_note&&c.price_note.length<=30&&/\d[\d,]*円/.test(c.price_note)&&!/登録|了承|代理/.test(c.price_note))return c.price_note;
     if(c.base_fare)return "初乗り"+yen(c.base_fare)+"円"+(c.per_km?"・1kmごと"+yen(c.per_km)+"円":"");
     return "";
   }
@@ -91,7 +92,7 @@
     var f=fare(c), box=document.createElement("div");
     box.className="tr-box";
     box.innerHTML='<div class="nm" style="font-size:15px;font-weight:900">'+badge()+'代行NOWに登録している業者です'+status(c)+'</div>'+
-      '<div class="sub">'+(f?esc(f)+"｜":"")+'代行NOWの料金と受付状況は業者さんご自身の登録です</div>'+
+      '<div class="sub">'+(f?esc(f)+"｜":"")+'料金と受付状況は代行NOWの登録内容です</div>'+
       (tel(c)?'<div class="acts"><a class="tel" href="tel:'+esc(tel(c))+'" data-co="'+esc(c.id)+'">電話する</a><a href="g.html?id='+encodeURIComponent(c.id)+'">代行NOWで見る</a></div>':"");
     cover.parentNode.insertBefore(box,cover.nextSibling);
     [].slice.call(document.querySelectorAll("table.dt tr")).forEach(function(tr){
