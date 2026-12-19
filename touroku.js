@@ -1,11 +1,12 @@
 /* 代行NOWに登録してくれた業者を、運転代行の電話帳（ナウページ）で目立たせる。
    companies の license_no（認定番号）が入っている業者だけが対象。中さんが認定番号を確かめて入れたら、ページを作り直さなくても次に開いたときから出る。
    - 地域ページ（denwacho-<地域>.html）：緑の「代行NOW登録」印、電話ボタン、料金、受付中・空車を出し、掲載元（代行なう）と電話帳プラス（PR）の下に並べる
+     companies.areas に「中央区」などがあれば、営業所がほかの地域でもその地域のページに出す（無料。中さんが決めた業者だけ入れる）
    - 業者ページ（gyosha-<番号>.html）：上に登録業者の枠を出し、電話番号・料金の欄を埋める
    - 電話帳のトップ（denwacho.html）：登録業者の一覧を出す
    電話帳プラス（有料・黄色の PR 枠）とは別の、無料の印。PR 枠に出ている業者の重ねた行（.plusdup）にはさわらない。 */
 (function(){
-  var URL="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/companies?select=id,name,phone,license_no,base_fare,per_km,price_note,is_open,free_cars,status_updated_at&license_no=not.is.null";
+  var URL="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/companies?select=id,name,phone,license_no,areas,base_fare,per_km,price_note,is_open,free_cars,status_updated_at&license_no=not.is.null";
   var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
   var OWN="901131"; /* 代行なう（掲載元）は別の表示があるので除く */
   var GREEN="#3ddc84";
@@ -60,14 +61,37 @@
     }
   }
 
-  function areaPage(map){
+  /* companies.areas の地域名（例：中央区）が、このページの地域（例：福岡市中央区）に当たるか */
+  function inArea(c,pageArea){
+    return (c.areas||[]).some(function(a){
+      a=String(a||"").trim();
+      return a.length>=2&&(pageArea===a||pageArea==="福岡市"+a||pageArea==="北九州市"+a);
+    });
+  }
+  /* 営業所はほかの地域だが、companies.areas でこの地域も受け持つ登録業者の行を作る */
+  function extraCard(c,n,home){
+    var el=document.createElement("div"), f=fare(c);
+    el.className="co touroku extra";
+    el.innerHTML='<div class="nm">'+badge()+esc(c.name)+status(c)+'</div>'+
+      '<div class="sub">営業所 '+esc(home||"")+'｜認定番号 第'+n+'号'+(f?"｜"+esc(f):"")+'</div>'+
+      '<div class="acts"><a class="tel" href="tel:'+esc(tel(c))+'" data-co="'+esc(c.id)+'">電話する</a><a href="gyosha-'+n+'.html">料金・くわしく</a></div>';
+    return el;
+  }
+
+  function areaPage(map,homeArea){
     var cards=[].slice.call(document.querySelectorAll(".co")).filter(function(el){
       return !el.classList.contains("pr")&&!el.classList.contains("plusdup")&&el.querySelector(".sub");
     });
-    var hits=[];
+    var hits=[], here={};
     cards.forEach(function(el){
       var n=num(el.querySelector(".sub").textContent);
+      if(n)here[n]=1;
       if(n&&n!==OWN&&map[n]){decorate(el,map[n],n);hits.push(el)}
+    });
+    var pageArea=cards[0]?cards[0].querySelector(".sub").textContent.split("｜")[0].trim():"";
+    if(pageArea)Object.keys(map).forEach(function(n){
+      var c=map[n];
+      if(!here[n]&&tel(c)&&inArea(c,pageArea))hits.push(extraCard(c,n,homeArea[n]));
     });
     if(!hits.length)return;
     /* 並び：掲載元（代行なう）→ 電話帳プラス（PR）→ 代行NOW登録 → そのほか */
@@ -135,7 +159,13 @@
       }).catch(function(){});
       return;
     }
-    areaPage(map);
+    /* 受け持ち地域（companies.areas）がある業者がいるときだけ、営業所の地域名を電話帳のデータから引く */
+    var needHome=keys.some(function(n){return (map[n].areas||[]).length});
+    if(!needHome)return areaPage(map,{});
+    fetch("/data/daikou/fukuoka.json").then(function(r){return r.json()}).then(function(d){
+      var home={};(d.rows||[]).forEach(function(r){home[r.nintei]=r.area});
+      areaPage(map,home);
+    }).catch(function(){areaPage(map,{})});
   }
 
   function go(){
