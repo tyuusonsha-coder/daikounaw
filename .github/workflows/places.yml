@@ -24,7 +24,7 @@ jobs:
       - name: osmium を入れる
         run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
       - name: 九州の地図データをダウンロード（OpenStreetMap / Geofabrik）
-        run: curl -fsSL --retry 3 -o /tmp/kyushu.osm.pbf https://download.geofabrik.de/asia/japan/kyushu-latest.osm.pbf && ls -lh /tmp/kyushu.osm.pbf
+        run: curl -fsSL --retry 6 --retry-delay 60 --retry-all-errors --connect-timeout 30 -o /tmp/kyushu.osm.pbf https://download.geofabrik.de/asia/japan/kyushu-latest.osm.pbf && ls -lh /tmp/kyushu.osm.pbf
       - name: 福岡県周辺を切り出して変換
         run: |
           osmium extract -b 129.9,32.95,131.3,34.05 /tmp/kyushu.osm.pbf -o /tmp/fukuoka.osm.pbf -O
