@@ -34,11 +34,31 @@ export default async () => {
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
   if (!Array.isArray(list) || list.length === 0) return new Response("none");
 
+  // どこから来た予約か（ivry＝電話のAI受付。それ以外＝サイト・アプリの配車）
+  // 中さんの決まり（2026-12-23）：どちらもグループに流す。「受けます」の文は電話の予約にだけ付け、アプリ配車の予約には付けない
+  let src = {};
+  try {
+    const rs = await fetch(SB + "rpc/recent_order_sources", {
+      method: "POST",
+      headers: { apikey: SK, Authorization: "Bearer " + SK, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_limit: 50 }),
+    });
+    const rows = rs.ok ? await rs.json() : [];
+    if (Array.isArray(rows)) rows.forEach((x) => { src[x.id] = x.source || ""; });
+  } catch (e) {}
+  const isPhone = (o) => src[o.id] === "ivry";
+  const phoneCount = list.filter(isPhone).length;
+  const mixed = phoneCount > 0 && phoneCount < list.length;
+
   const lines = list.map((o) =>
-    "🚗 " + place(o.pickup) + " → " + place(o.dropoff) + "\n" +
+    (mixed && isPhone(o) ? "📞" : "🚗") + " " + place(o.pickup) + " → " + place(o.dropoff) + "\n" +
     "　約" + (o.km ?? "?") + "km ／ " + yen(o.price) + "（" + jst(o.created_at) + " 受付）");
+  let tail = "";
+  if (phoneCount > 0) {
+    tail = "\n\n" + (mixed ? "📞の予約を" : "") + "受けられる方は、このグループに「受けます」と返信してください（先着順）。代行なう（中）から詳細をお送りします。";
+  }
   const text = "【代行NOW】受け手がまだいない予約があります（" + list.length + "件）\n\n" +
-    lines.join("\n\n") + "\n\n受けられる方は、このグループに「受けます」と返信してください（先着順）。代行なう（中）から詳細をお送りします。";
+    lines.join("\n\n") + tail;
 
   // 中さん（line_settings の admin_user_id）に名前を付けて知らせる。グループの通知を切っていても鳴るように
   let adminId = "";
