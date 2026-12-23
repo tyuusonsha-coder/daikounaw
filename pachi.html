@@ -544,8 +544,8 @@ async function redeem(p){
   // 玉を引いてコードを発行・記録
   balance -= p.cost; save("dn_balance", balance); renderBalance();
   var code = genCode(p.pre);
-  /* クーポンの表は外から読めないので、書くだけ（結果は受け取らない） */
-  try{await fetch(SB+"coupons",{method:"POST",headers:Object.assign({},H,{"Prefer":"return=minimal"}),body:JSON.stringify({code:code, prize:p.name, cost:p.cost, device:uid, used:false})})}catch(e){}
+  /* クーポンの表は外から読めないので、関数 create_coupon で記録だけする */
+  try{await fetch(SB+"rpc/create_coupon",{method:"POST",headers:{"apikey":SK,"Authorization":"Bearer "+SK,"Content-Type":"application/json"},body:JSON.stringify({p_code:code, p_prize:p.name, p_cost:p.cost, p_device:String(uid||"")})})}catch(e){}
   couponArea.innerHTML =
     '<div class="coupon">'+
       '<div class="t">交換完了 / クーポン発行</div>'+
