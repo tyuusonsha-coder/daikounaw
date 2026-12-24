@@ -200,7 +200,11 @@ function render(){
   if(sortCheap) d = [...d].sort((a,b)=>a.price-b.price);
   document.getElementById("count").textContent = d.length + "件の物件";
   const el = document.getElementById("list");
-  if(!d.length){ el.innerHTML = '<div class="empty">まだ物件がありません。<br>最初の物件を掲載してみましょう。</div>'; return; }
+  if(!d.length){
+    // 物件が1件もない間は検索に出さない（Googleの「ソフト404」対策）。物件が入れば自動で検索に出る
+    if(!allData.length && !document.querySelector('meta[name="robots"]')){ const m=document.createElement("meta"); m.name="robots"; m.content="noindex,follow"; document.head.appendChild(m); }
+    el.innerHTML = '<div class="empty">まだ物件がありません。<br>最初の物件を掲載してみましょう。</div>'; return;
+  }
   el.innerHTML = d.map(b => {
     const ph = (b.photos && b.photos[0])
       ? '<img src="' + esc(b.photos[0]) + '" alt="" loading="lazy">'
