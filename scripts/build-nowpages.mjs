@@ -62,7 +62,7 @@ const CSS = BASE + `
 .ban b{color:var(--yel)}
 .note{font-size:11.5px;color:var(--tx3);line-height:1.8;padding:8px 16px}`;
 
-function write(file, { title, desc, lds, body, back, brand }) {
+function write(file, { title, desc, lds, body, back, brand, robots }) {
   const url = "https://daikounaw.com/" + file;
   fs.writeFileSync(path.join(ROOT, file), `<!DOCTYPE html>
 <html lang="ja">
@@ -76,7 +76,7 @@ function write(file, { title, desc, lds, body, back, brand }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<link rel="canonical" href="${url}">
+${robots ? `<meta name="robots" content="${robots}">\n` : ""}<link rel="canonical" href="${url}">
 ${lds.map(ld).join("")}<style>${CSS}</style>
 <script src="/calltrack.js" defer></script>
 </head>
@@ -111,6 +111,7 @@ const areaChips = (cur, pre) => AREAS.map(([g, as]) => `<h3 style="font-size:13p
   as.map((a) => { const x = LIST.find((l) => l.name === a[0]); return `<a href="${pre}${x.slug}.html"${x.slug === cur ? ' class="on"' : ""}>${esc(a[0])}</a>`; }).join("") + "</div>").join("");
 
 const out = [];
+const noSitemap = new Set(); // 中身が空のページ：検索に出さず、サイトマップにも入れない（ソフト404対策）
 const MIN = 8;
 const BIG = {};
 for (const a of LIST) {
@@ -172,13 +173,16 @@ for (const a of LIST) {
   const sh = els.filter((e) => e.tags.religion === "shinto"), bu = els.filter((e) => e.tags.religion === "buddhist"), ot = els.filter((e) => !["shinto", "buddhist"].includes(e.tags.religion));
   const file = `obake-${a.slug}.html`;
   const sec = (t, l) => l.length ? `<div class="sec"><h2>${t}（${l.length}）</h2></div>` + l.map((e) => `<div class="e"><div class="n">${esc(e.tags.name)}</div><div class="k">${esc(REL[e.tags.religion] || "")}</div><div class="a"><a href="${map(e)}" target="_blank" rel="noopener">地図</a><a href="https://www.google.com/search?q=${encodeURIComponent(e.tags.name + " " + a.name + " お祓い")}" target="_blank" rel="noopener">お祓いを調べる</a></div></div>`).join("") : "";
+  const empty = els.length === 0;
+  if (empty) noSitemap.add(file);
   write(file, { ...OB,
-    title: `${a.full}の神社・お寺｜お祓い・厄除けの相談先${els.length}件｜おばけバスター`,
-    desc: `${a.full}周辺の神社${sh.length}件・お寺${bu.length}件。お祓い・厄除け・ご祈祷の相談先を地図つきで探せます。`,
+    robots: empty ? "noindex,follow" : "",
+    title: empty ? `${a.full}の神社・お寺｜お祓い・厄除けの相談先｜おばけバスター` : `${a.full}の神社・お寺｜お祓い・厄除けの相談先${els.length}件｜おばけバスター`,
+    desc: empty ? `${a.full}の神社・お寺は、まだ掲載がありません。となりの地域からお祓い・厄除けの相談先を探せます。` : `${a.full}周辺の神社${sh.length}件・お寺${bu.length}件。お祓い・厄除け・ご祈祷の相談先を地図つきで探せます。`,
     lds: [crumbs([["おばけバスター", "obake.html"], [a.full, file]])],
     body: `<div class="crumb"><a href="obake.html">おばけバスター</a> ＞ ${esc(a.full)}</div>
 <div class="cover" style="background:#8cffc6"><div class="ed">おばけバスター　福岡県版</div><h1 class="sm">${esc(a.full)}の<br>神社・お寺</h1><p>お祓い・厄除けの相談先を探せます。受付の有無や日時は各寺社へご確認ください。</p></div>
-${sec("神社", sh)}${sec("お寺", bu)}${sec("そのほか", ot)}
+${empty ? `<div class="sec"><p>${esc(a.full)}の神社・お寺は、まだ地図データに載っていません。下のほかの地域から探してください。</p></div>` : ""}${sec("神社", sh)}${sec("お寺", bu)}${sec("そのほか", ot)}
 <div class="sec"><h2>ほかの地域</h2>${areaChips(a.slug, "obake-")}<p><a href="obake.html">おばけバスターのトップへ ›</a>　<a href="nowpage-${a.slug}.html">${esc(a.name)}のお店・会社 ›</a></p></div>
 ${FOOT}` });
   out.push(file);
@@ -191,6 +195,6 @@ for (const f of fs.readdirSync(ROOT)) if (/^(nowpage-|obake-).+\.html$/.test(f) 
 // サイトマップ
 const smPath = path.join(ROOT, "sitemap.xml");
 let sm = read("sitemap.xml").replace(/\s*<!-- nowpages -->[\s\S]*?<!-- \/nowpages -->/, "");
-sm = sm.replace(/\s*<\/urlset>\s*$/, "\n  <!-- nowpages -->\n" + out.map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.5</priority>\n  </url>`).join("\n") + "\n  <!-- /nowpages -->\n</urlset>\n");
+sm = sm.replace(/\s*<\/urlset>\s*$/, "\n  <!-- nowpages -->\n" + out.filter((f) => !noSitemap.has(f)).map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.5</priority>\n  </url>`).join("\n") + "\n  <!-- /nowpages -->\n</urlset>\n");
 fs.writeFileSync(smPath, sm);
-console.log(out.length + " pages" + (ex ? ` / ローマ字未設定 ${ex}` : ""));
+console.log(out.length + " pages（検索に出さない空のページ " + noSitemap.size + "）" + (ex ? ` / ローマ字未設定 ${ex}` : ""));

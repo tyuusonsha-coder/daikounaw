@@ -3867,11 +3867,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://daikounaw.com/obake-kitakyushu-tobata.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://daikounaw.com/obake-kitakyushu-kokurakita.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -3957,11 +3952,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://daikounaw.com/obake-tagawa.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://daikounaw.com/obake-yanagawa.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -3992,22 +3982,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://daikounaw.com/obake-nakama.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://daikounaw.com/obake-ogori.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://daikounaw.com/obake-ukiha.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-miyawaka.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -4037,11 +4017,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://daikounaw.com/obake-shime.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://daikounaw.com/obake-sue.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -4062,17 +4037,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://daikounaw.com/obake-ashiya.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://daikounaw.com/obake-mizumaki.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-okagaki.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -4092,62 +4057,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://daikounaw.com/obake-keisen.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-chikuzen.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-toho.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-tachiarai.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-oki.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-hirokawa.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://daikounaw.com/obake-kawara.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-soeda.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-itoda.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-kawasaki.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-oto.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-akamura.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -4168,11 +4078,6 @@
   </url>
   <url>
     <loc>https://daikounaw.com/obake-yoshitomi.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://daikounaw.com/obake-koge.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
