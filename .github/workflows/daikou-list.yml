@@ -59,11 +59,13 @@ jobs:
           wc -l data/daikou/raw/fukuoka.txt
       - name: 一覧データを作成
         run: if [ -f scripts/build-daikou.mjs ]; then node scripts/build-daikou.mjs; fi
+      - name: 福岡市の運転代行一覧ページに業者を書き込む
+        run: if [ -f scripts/build-city-fukuoka.mjs ]; then node scripts/build-city-fukuoka.mjs; fi
       - name: 変更があれば保存
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add -A data/daikou denwacho*.html kyujin*.html fcnow*.html sitemap.xml
+          git add -A data/daikou city-fukuoka.html denwacho*.html kyujin*.html fcnow*.html sitemap.xml
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -m "運転代行の電話帳データを更新"
           git pull --rebase
