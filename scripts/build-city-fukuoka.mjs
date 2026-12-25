@@ -1,11 +1,11 @@
-// 福岡市の運転代行一覧（city-fukuoka.html）に、県警の認定業者一覧から福岡市の業者を区別で書き込む。
-// 検索エンジンが最初のHTMLで業者名を読めるようにするため。毎月の電話帳更新のあとに動かす。
-// 使い方: node scripts/build-city-fukuoka.mjs
+// 福岡市の運転代行一覧（city-fukuoka.html）と7区のページ（city-chuo.html など）に、
+// 県警の認定業者一覧から業者名を書き込む。検索エンジンが最初のHTMLで業者名を読めるようにするため。
+// 料金・電話番号などの業者情報は変えない（業者名・認定番号・業者ページへのリンクだけ）。
+// 毎月の電話帳更新のあとに動かす。使い方: node scripts/build-city-fukuoka.mjs
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const FILE = path.join(ROOT, "city-fukuoka.html");
 const D = JSON.parse(fs.readFileSync(path.join(ROOT, "data/daikou/fukuoka.json"), "utf8"));
 const OWN = "901131";
 const WARDS = [
@@ -19,53 +19,104 @@ const WARDS = [
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const rows = D.rows.filter((r) => r.area.startsWith("福岡市"));
-const N = rows.length;
 const by = (w) => rows.filter((r) => r.area === w);
 const has = (n) => fs.existsSync(path.join(ROOT, `gyosha-${n}.html`));
+const short = (w) => w.replace("福岡市", "");
+const SRC = `<p class="src">出典：<a href="${esc(D.source)}" rel="nofollow noopener" target="_blank">福岡県警察 運転代行業者一覧</a>（${esc(D.asof)}現在）。営業所の所在地で区分けしています。営業エリアは業者ごとに違うため、ご利用前に各業者へご確認ください。</p>`;
 
-const sum = `<!--CITYSUM--><p class="intro">福岡市には、福岡県公安委員会の認定を受けた運転代行業者が <b>${N}社</b> あります（${esc(D.asof)}現在・福岡県警察の認定業者一覧より）。区ごとの内訳：${WARDS.map(([w, k]) => `<a href="#ward-${k}">${esc(w.replace("福岡市", ""))}${by(w).length}社</a>`).join("・")}</p><!--/CITYSUM-->`;
+const CSS = `.intro a{font-weight:800}
+.wt{font-size:12px!important;color:var(--muted);margin:0 0 8px!important}
+.wl{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wl li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:800;line-height:1.4}
+.wl li a{color:var(--text)!important;text-decoration:none}
+.wl li span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.wl li span.own{display:inline-block;font-size:10px;color:#241400;background:var(--amber);border-radius:5px;padding:1px 5px;margin:0 0 0 4px}
+.src{font-size:11px!important;color:var(--muted)}
+`;
+const ul = (L) => `<ul class="wl">${L.map((r) => {
+  const nm = has(r.nintei) ? `<a href="gyosha-${r.nintei}.html">${esc(r.name)}</a>` : esc(r.name);
+  const tag = r.nintei === OWN ? ' <span class="own">運営会社</span>' : "";
+  return `<li>${nm}${tag}<span>第${r.nintei}号</span></li>`;
+}).join("")}</ul>`;
+const itemList = (name, url, L) => ({
+  "@context": "https://schema.org", "@type": "ItemList", name, url, numberOfItems: L.length,
+  itemListElement: L.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: `https://daikounaw.com/gyosha-${r.nintei}.html` })),
+});
 
-const lists = WARDS.map(([w, k, town, cityPage]) => {
-  const L = by(w);
-  const lis = L.map((r) => {
-    const nm = has(r.nintei) ? `<a href="gyosha-${r.nintei}.html">${esc(r.name)}</a>` : esc(r.name);
-    const tag = r.nintei === OWN ? ' <span class="own">運営会社</span>' : "";
-    return `<li>${nm}${tag}<span>第${r.nintei}号</span></li>`;
-  }).join("");
-  return `<h3 id="ward-${k}">${esc(w)}の運転代行（${L.length}社）</h3><p class="wt">${esc(town)}ほか｜<a href="${cityPage}">${esc(w.replace("福岡市", ""))}の空車・料金を見る</a>｜<a href="denwacho-fukuoka-${k}.html">電話帳で見る</a></p><ul class="wl">${lis}</ul>`;
-}).join("\n");
-const list = `<!--CITYLIST--><div class="sec" id="all">
+function apply(file, { title, desc, h1, sum, list, ld, faqQ, faqA }) {
+  const P = path.join(ROOT, file);
+  let s = fs.readFileSync(P, "utf8");
+  const put = (re, val, label) => { if (!re.test(s)) throw new Error(file + " 見つからない: " + label); s = s.replace(re, () => val); };
+  // 初回だけ：目印とCSSを入れる
+  if (!s.includes(".wl{")) s = s.replace("</style>", CSS + "</style>");
+  if (!s.includes("<!--CITYSUM-->")) put(/(<p class="intro">[\s\S]*?<\/p>\n)/, "$1<!--CITYSUM--><!--/CITYSUM-->\n".replace("$1", s.match(/<p class="intro">[\s\S]*?<\/p>\n/)[0]), "intro");
+  if (!s.includes("<!--CITYLIST-->")) put(/(<div class="note">空車状況[^\n]*\n)/, s.match(/<div class="note">空車状況[^\n]*\n/)[0] + "<!--CITYLIST--><!--/CITYLIST-->\n", "note");
+  // よくある質問（構造化データ）：「何社」の質問を先頭に入れる／更新する
+  const fm = s.match(/<script type="application\/ld\+json">\s*(\{[^<]*?"FAQPage"[\s\S]*?)<\/script>/);
+  if (!fm) throw new Error(file + " FAQPage なし");
+  const faq = JSON.parse(fm[1]);
+  faq.mainEntity = faq.mainEntity.filter((q) => q.name !== faqQ);
+  faq.mainEntity.unshift({ "@type": "Question", name: faqQ, acceptedAnswer: { "@type": "Answer", text: faqA } });
+  s = s.replace(fm[0], () => `<script type="application/ld+json">\n${JSON.stringify(faq)}\n</script>`);
+  if (!s.includes("<!--CITYLD-->")) s = s.replace(/(<script type="application\/ld\+json">\n\{"@context":"https:\/\/schema.org","@type":"FAQPage"[^\n]*\n<\/script>)/, "$1\n<!--CITYLD--><!--/CITYLD-->");
+  // よくある質問（本文）
+  const qh = `<h3>${esc(faqQ)}</h3><p>`;
+  if (s.includes(qh)) put(new RegExp(qh.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^<]*</p>"), `${qh}${esc(faqA)}</p>`, "faq html");
+  else put(/<h2>よくあるご質問<\/h2>\n/, `<h2>よくあるご質問</h2>\n${qh}${esc(faqA)}</p>`, "faq h2");
+  put(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`, "title");
+  put(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`, "description");
+  put(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`, "og:title");
+  put(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`, "og:description");
+  put(/<h1>[^<]*<\/h1>/, `<h1>${esc(h1)}</h1>`, "h1");
+  put(/<!--CITYSUM-->[\s\S]*?<!--\/CITYSUM-->/, `<!--CITYSUM-->${sum}<!--/CITYSUM-->`, "CITYSUM");
+  put(/<!--CITYLIST-->[\s\S]*?<!--\/CITYLIST-->/, `<!--CITYLIST-->${list}<!--/CITYLIST-->`, "CITYLIST");
+  put(/<!--CITYLD-->[\s\S]*?<!--\/CITYLD-->/, `<!--CITYLD--><script type="application/ld+json">\n${JSON.stringify(ld)}\n</script><!--/CITYLD-->`, "CITYLD");
+  fs.writeFileSync(P, s);
+  console.log(file + " ok");
+}
+
+// ---------- 福岡市全体 ----------
+{
+  const N = rows.length;
+  const lists = WARDS.map(([w, k, town, cityPage]) => {
+    const L = by(w);
+    return `<h3 id="ward-${k}">${esc(w)}の運転代行（${L.length}社）</h3><p class="wt">${esc(town)}ほか｜<a href="${cityPage}">${esc(short(w))}の空車・料金を見る</a>｜<a href="denwacho-fukuoka-${k}.html">電話帳で見る</a></p>${ul(L)}`;
+  }).join("\n");
+  apply("city-fukuoka.html", {
+    title: `福岡市の運転代行一覧｜認定${N}社の料金・電話番号を区別に比較｜代行NOW`,
+    desc: `福岡市の運転代行${N}社（福岡県公安委員会認定）を区別に一覧で紹介。中洲・天神・博多ほか福岡市全域の空車状況・料金相場・安い順・電話番号を比較して、そのまま電話できます。`,
+    h1: `福岡市の運転代行一覧（認定${N}社）`,
+    sum: `<p class="intro">福岡市には、福岡県公安委員会の認定を受けた運転代行業者が <b>${N}社</b> あります（${esc(D.asof)}現在・福岡県警察の認定業者一覧より）。区ごとの内訳：${WARDS.map(([w, k]) => `<a href="#ward-${k}">${esc(short(w))}${by(w).length}社</a>`).join("・")}</p>`,
+    list: `<div class="sec" id="all">
 <h2>福岡市の運転代行 認定業者一覧（区別・${N}社）</h2>
 <p>福岡県警察が公表している認定業者一覧（${esc(D.asof)}現在）から、福岡市内に営業所がある運転代行業者を区ごとに並べました。業者名を押すと、その業者のページ（電話番号・料金を掲載している業者はその情報）を開きます。</p>
 ${lists}
-<p class="src">出典：<a href="${esc(D.source)}" rel="nofollow noopener" target="_blank">福岡県警察 運転代行業者一覧</a>。営業所の所在地で区分けしています。営業エリアは業者ごとに違うため、ご利用前に各業者へご確認ください。</p>
-</div><!--/CITYLIST-->`;
+${SRC}
+</div>`,
+    ld: itemList(`福岡市の運転代行一覧（認定${N}社）`, "https://daikounaw.com/city-fukuoka.html", rows),
+    faqQ: "福岡市に運転代行業者は何社ありますか？",
+    faqA: `${D.asof}現在、福岡県公安委員会の認定を受けて福岡市内に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。区ごとの業者はこのページの一覧で見られます。`,
+  });
+}
 
-const itemList = {
-  "@context": "https://schema.org", "@type": "ItemList",
-  name: `福岡市の運転代行一覧（認定${N}社）`,
-  url: "https://daikounaw.com/city-fukuoka.html",
-  numberOfItems: N,
-  itemListElement: rows.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: `https://daikounaw.com/gyosha-${r.nintei}.html` })),
-};
-const ld = `<!--CITYLD--><script type="application/ld+json">\n${JSON.stringify(itemList)}\n</script><!--/CITYLD-->`;
-
-const title = `福岡市の運転代行一覧｜認定${N}社の料金・電話番号を区別に比較｜代行NOW`;
-const desc = `福岡市の運転代行${N}社（福岡県公安委員会認定）を区別に一覧で紹介。中洲・天神・博多ほか福岡市全域の空車状況・料金相場・安い順・電話番号を比較して、そのまま電話できます。`;
-
-let s = fs.readFileSync(FILE, "utf8");
-const put = (re, val, label) => { if (!re.test(s)) throw new Error("見つからない: " + label); s = s.replace(re, val); };
-put(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`, "title");
-put(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`, "description");
-put(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`, "og:title");
-put(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`, "og:description");
-put(/<h1>[^<]*<\/h1>/, `<h1>福岡市の運転代行一覧（認定${N}社）</h1>`, "h1");
-put(/<!--CITYSUM-->[\s\S]*?<!--\/CITYSUM-->/, sum, "CITYSUM");
-put(/<!--CITYLIST-->[\s\S]*?<!--\/CITYLIST-->/, list, "CITYLIST");
-put(/<!--CITYLD-->[\s\S]*?<!--\/CITYLD-->/, ld, "CITYLD");
-put(/福岡市に運転代行業者は何社ありますか？","acceptedAnswer":\{"@type":"Answer","text":"[^"]*"/,
-  `福岡市に運転代行業者は何社ありますか？","acceptedAnswer":{"@type":"Answer","text":"${D.asof}現在、福岡県公安委員会の認定を受けて福岡市内に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。区ごとの業者はこのページの一覧で見られます。"`, "FAQ count");
-put(/<h3>福岡市に運転代行業者は何社ありますか？<\/h3><p>[^<]*<\/p>/,
-  `<h3>福岡市に運転代行業者は何社ありますか？</h3><p>${esc(D.asof)}現在、福岡県公安委員会の認定を受けて福岡市内に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。区ごとの業者はこのページの一覧で見られます。</p>`, "FAQ count html");
-fs.writeFileSync(FILE, s);
-console.log("city-fukuoka.html: " + N + "社");
+// ---------- 7区 ----------
+for (const [w, k, town, cityPage] of WARDS) {
+  const L = by(w), N = L.length;
+  const others = WARDS.filter((x) => x[0] !== w).map(([w2, , , p2]) => `<a href="${p2}">${esc(short(w2))}${by(w2).length}社</a>`).join("・");
+  apply(cityPage, {
+    title: `${w}の運転代行一覧｜認定${N}社の料金・電話番号を比較｜代行NOW`,
+    desc: `${w}（${town}ほか）の運転代行${N}社（福岡県公安委員会認定）を一覧で紹介。空車状況・料金を比較して、そのまま電話できます。`,
+    h1: `${w}の運転代行一覧（認定${N}社）`,
+    sum: `<p class="intro">${esc(w)}には、福岡県公安委員会の認定を受けた運転代行業者が <b>${N}社</b> あります（${esc(D.asof)}現在・福岡県警察の認定業者一覧より）。<a href="#all">${esc(short(w))}の業者一覧を見る</a>・<a href="city-fukuoka.html">福岡市全体（${rows.length}社）</a></p>`,
+    list: `<div class="sec" id="all">
+<h2>${esc(w)}の運転代行 認定業者一覧（${N}社）</h2>
+<p>福岡県警察が公表している認定業者一覧（${esc(D.asof)}現在）から、${esc(w)}に営業所がある運転代行業者を並べました。業者名を押すと、その業者のページ（電話番号・料金を掲載している業者はその情報）を開きます。<a href="denwacho-fukuoka-${k}.html">電話帳で見る</a></p>
+${ul(L)}
+<p class="wt">福岡市のほかの区：${others}</p>
+${SRC}
+</div>`,
+    ld: itemList(`${w}の運転代行一覧（認定${N}社）`, `https://daikounaw.com/${cityPage}`, L),
+    faqQ: `${w}に運転代行業者は何社ありますか？`,
+    faqA: `${D.asof}現在、福岡県公安委員会の認定を受けて${w}に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。業者名はこのページの一覧で見られます。`,
+  });
+}
