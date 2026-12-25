@@ -356,6 +356,11 @@ textarea,input[type=text],input[type=number],input[type=tel],select{width:100%;b
 
     <!-- ③ 従来のコンテンツ -->
     <div id="legacy"></div>
+    <section class="dn-about" id="dnfuku">
+    <h2 class="dn-about__h">福岡の代行（運転代行）を探す</h2>
+    <p class="dn-about__lead">代行NOWは、福岡市（中洲・天神・博多）と近郊で運転代行（代行）を探して、そのまま電話できるサイトです。</p>
+    <p class="dn-about__body">福岡県公安委員会の認定を受けた運転代行業者を、地域ごとに一覧で見られます。福岡市は<a href="city-fukuoka.html" style="color:#9aa">福岡市の運転代行一覧</a>、区ごとは<a href="city-chuo.html" style="color:#9aa">中央区</a>・<a href="city-hakataku.html" style="color:#9aa">博多区</a>・<a href="city-higashi.html" style="color:#9aa">東区</a>・<a href="city-minami.html" style="color:#9aa">南区</a>・<a href="city-sawara.html" style="color:#9aa">早良区</a>・<a href="city-jonan.html" style="color:#9aa">城南区</a>・<a href="city-nishi.html" style="color:#9aa">西区</a>、福岡県全体は<a href="denwacho.html" style="color:#9aa">運転代行の電話帳</a>から探せます。安い代行を探す方は<a href="yasui-fukuoka.html" style="color:#9aa">福岡市の安い運転代行ランキング</a>もご覧ください。</p>
+    </section>
     <section class="dn-about" id="dnabout">
     <h2 class="dn-about__h">代行NOW（代行ナウ）とは</h2>
     <p class="dn-about__lead">代行NOW（読み：だいこうなう／表記ゆれ：代行ナウ）は、福岡市および近郊で運転代行を地図から呼べる配車マッチングアプリです。</p>
@@ -460,6 +465,7 @@ function toggleBattle(){
   $("navi").style.display=battleOpen?"none":"";
   $("legacy").style.display=battleOpen?"none":"";
   $("dnabout").style.display=battleOpen?"none":"";
+  $("dnfuku").style.display=battleOpen?"none":"";
   $("battle").style.display=battleOpen?"":"none";
   $("tb-battle").className=battleOpen?"on":"";
   $("main").scrollTop=0;
