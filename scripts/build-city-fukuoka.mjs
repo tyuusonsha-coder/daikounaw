@@ -49,6 +49,7 @@ function apply(file, { title, desc, h1, sum, list, ld, faqQ, faqA }) {
   const put = (re, val, label) => { if (!re.test(s)) throw new Error(file + " 見つからない: " + label); s = s.replace(re, () => val); };
   // 初回だけ：目印とCSSを入れる
   if (!s.includes(".wl{")) s = s.replace("</style>", CSS + "</style>");
+  if (!s.includes('rel="preconnect" href="https://kjfmcpwstubgezebmstt.supabase.co"')) s = s.replace('<link rel="canonical"', '<link rel="preconnect" href="https://kjfmcpwstubgezebmstt.supabase.co" crossorigin>\n<link rel="canonical"');
   if (!s.includes("<!--CITYSUM-->")) put(/(<p class="intro">[\s\S]*?<\/p>\n)/, "$1<!--CITYSUM--><!--/CITYSUM-->\n".replace("$1", s.match(/<p class="intro">[\s\S]*?<\/p>\n/)[0]), "intro");
   if (!s.includes("<!--CITYLIST-->")) put(/(<div class="note">空車状況[^\n]*\n)/, s.match(/<div class="note">空車状況[^\n]*\n/)[0] + "<!--CITYLIST--><!--/CITYLIST-->\n", "note");
   // よくある質問（構造化データ）：「何社」の質問を先頭に入れる／更新する
