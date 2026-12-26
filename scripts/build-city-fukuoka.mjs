@@ -43,7 +43,7 @@ const itemList = (name, url, L) => ({
   itemListElement: L.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.name, url: `https://daikounaw.com/gyosha-${r.nintei}.html` })),
 });
 
-function apply(file, { title, desc, h1, sum, list, ld, faqQ, faqA }) {
+function apply(file, { title, desc, h1, sum, list, ld, faqQ, faqA, extra = [] }) {
   const P = path.join(ROOT, file);
   let s = fs.readFileSync(P, "utf8");
   const put = (re, val, label) => { if (!re.test(s)) throw new Error(file + " 見つからない: " + label); s = s.replace(re, () => val); };
@@ -56,14 +56,23 @@ function apply(file, { title, desc, h1, sum, list, ld, faqQ, faqA }) {
   const fm = s.match(/<script type="application\/ld\+json">\s*(\{[^<]*?"FAQPage"[\s\S]*?)<\/script>/);
   if (!fm) throw new Error(file + " FAQPage なし");
   const faq = JSON.parse(fm[1]);
-  faq.mainEntity = faq.mainEntity.filter((q) => q.name !== faqQ);
-  faq.mainEntity.unshift({ "@type": "Question", name: faqQ, acceptedAnswer: { "@type": "Answer", text: faqA } });
+  const qs = [[faqQ, faqA], ...extra];
+  faq.mainEntity = faq.mainEntity.filter((q) => !qs.some(([n]) => n === q.name));
+  faq.mainEntity.unshift(...qs.map(([n, t]) => ({ "@type": "Question", name: n, acceptedAnswer: { "@type": "Answer", text: t } })));
   s = s.replace(fm[0], () => `<script type="application/ld+json">\n${JSON.stringify(faq)}\n</script>`);
   if (!s.includes("<!--CITYLD-->")) s = s.replace(/(<script type="application\/ld\+json">\n\{"@context":"https:\/\/schema.org","@type":"FAQPage"[^\n]*\n<\/script>)/, "$1\n<!--CITYLD--><!--/CITYLD-->");
   // よくある質問（本文）
   const qh = `<h3>${esc(faqQ)}</h3><p>`;
   if (s.includes(qh)) put(new RegExp(qh.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^<]*</p>"), `${qh}${esc(faqA)}</p>`, "faq html");
   else put(/<h2>よくあるご質問<\/h2>\n/, `<h2>よくあるご質問</h2>\n${qh}${esc(faqA)}</p>`, "faq h2");
+  let prev = `${qh}${esc(faqA)}</p>`;
+  for (const [n, t] of extra) {
+    const h = `<h3>${esc(n)}</h3><p>`;
+    const re = new RegExp(h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^<]*</p>");
+    if (re.test(s)) s = s.replace(re, () => `${h}${esc(t)}</p>`);
+    else s = s.replace(prev, () => `${prev}${h}${esc(t)}</p>`);
+    prev = `${h}${esc(t)}</p>`;
+  }
   put(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`, "title");
   put(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`, "description");
   put(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`, "og:title");
@@ -119,6 +128,10 @@ ${SRC}
     ld: itemList(`${w}の運転代行一覧（認定${N}社）`, `https://daikounaw.com/${cityPage}`, L),
     faqQ: `${w}に運転代行業者は何社ありますか？`,
     faqA: `${D.asof}現在、福岡県公安委員会の認定を受けて${w}に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。業者名はこのページの一覧で見られます。`,
+    extra: [
+      [`${w}で安い運転代行を探すには？`, `初乗り料金だけでなく、深夜割増・迎車料金・高速代を含めた総額で比べるのがおすすめです。福岡市・那珂川市の運転代行40社を調べた距離別の総額は、代行NOWの「福岡市の安い運転代行ランキング」で見られます（2026年9月・自社調べ）。代行なう運転代行は初乗り400円（御願有）、以降1kmごと350円で、高速代は無料です。`],
+      [`${w}で運転代行を呼ぶときに伝えることは？`, `今いる場所（お店の名前や近くの目印）、帰り先、車の種類、乗る人数を伝えるとスムーズです。この一覧から業者を選んで電話するか、代行NOWの地図から呼べます。`],
+    ],
   });
 }
 
@@ -148,6 +161,10 @@ ${SRC}
     ld: itemList(`${w}の運転代行一覧（認定${N}社）`, `https://daikounaw.com/${cityPage}`, L),
     faqQ: `${w}に運転代行業者は何社ありますか？`,
     faqA: `${D.asof}現在、福岡県公安委員会の認定を受けて${w}に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。業者名はこのページの一覧で見られます。`,
+    extra: [
+      [`${w}で安い運転代行を探すには？`, `初乗り料金だけでなく、深夜割増・迎車料金・高速代を含めた総額で比べるのがおすすめです。福岡市・那珂川市の運転代行40社を調べた距離別の総額は、代行NOWの「福岡市の安い運転代行ランキング」で見られます（2026年9月・自社調べ）。代行なう運転代行は初乗り400円（御願有）、以降1kmごと350円で、高速代は無料です。`],
+      [`${w}で運転代行を呼ぶときに伝えることは？`, `今いる場所（お店の名前や近くの目印）、帰り先、車の種類、乗る人数を伝えるとスムーズです。この一覧から業者を選んで電話するか、代行NOWの地図から呼べます。`],
+    ],
   });
 }
 
