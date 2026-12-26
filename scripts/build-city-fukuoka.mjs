@@ -120,3 +120,21 @@ ${SRC}
     faqA: `${D.asof}現在、福岡県公安委員会の認定を受けて${w}に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。業者名はこのページの一覧で見られます。`,
   });
 }
+
+// ---------- 電話帳から一覧ページへのリンク ----------
+function link(file, before, html) {
+  const P = path.join(ROOT, file);
+  if (!fs.existsSync(P)) return;
+  let s = fs.readFileSync(P, "utf8");
+  s = s.replace(/<!--CITYLINK-->[\s\S]*?<!--\/CITYLINK-->\n?/, "");
+  if (!s.includes(before)) { console.log(file + " 目印なし（スキップ）"); return; }
+  s = s.replace(before, `<!--CITYLINK-->${html}<!--/CITYLINK-->\n` + before);
+  fs.writeFileSync(P, s);
+  console.log(file + " link ok");
+}
+for (const [w, k, , cityPage] of WARDS) {
+  link(`denwacho-fukuoka-${k}.html`, '<div class="sec">\n<h2>福岡地区のほかの地域</h2>',
+    `<p class="note"><a href="${cityPage}" style="color:var(--yel)">${esc(w)}の運転代行一覧（空車・料金で比較） ›</a>　<a href="city-fukuoka.html" style="color:var(--yel)">福岡市の運転代行一覧（${rows.length}社） ›</a></p>`);
+}
+link("denwacho.html", '<div class="sec">\n<h2>地域から探す</h2>',
+  `<p class="note"><a href="city-fukuoka.html" style="color:var(--yel)">福岡市の運転代行一覧（認定${rows.length}社を区別に） ›</a>　<a href="yasui-fukuoka.html" style="color:var(--yel)">福岡市の安い運転代行ランキング ›</a></p>`);
