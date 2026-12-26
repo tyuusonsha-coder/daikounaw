@@ -14,18 +14,29 @@ function jst(iso) {
     String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
 }
 
+// 代行なうの営業時間（21:00〜翌6:00、金・土の夜は翌7:00まで、木・日の夜は休み）。アイブリー振り分けと同じ決まり
+function inBusinessHours(ms) {
+  const j = new Date(ms + 9 * 3600 * 1000);
+  const dow = j.getUTCDay(), h = j.getUTCHours();
+  if (h >= 21) return dow !== 4 && dow !== 0;
+  if (h < 7) {
+    const night = (dow + 6) % 7;
+    if (night === 4 || night === 0) return false;
+    return h < ((night === 5 || night === 6) ? 7 : 6);
+  }
+  return false;
+}
+
 export default async () => {
   if (!TOKEN || !GROUP) return new Response("not configured");
   const now = Date.now();
-  // 一時的な点検（2026-12-27 6:00 JSTまで）：グループに流れない原因を調べるため、LINEの状態を記録する。トークンは記録しない
-  if (now < Date.parse("2026-12-26T21:00:00Z")) {
-    const H = { Authorization: "Bearer " + TOKEN };
-    for (const path of ["message/quota", "message/quota/consumption", "group/" + GROUP + "/summary", "group/" + GROUP + "/members/count"]) {
+  // 一時的な確認（2026-12-27 10:00 JSTまで）：ライトプランに上げた後、LINEの送信できる数が増えたかを記録する（送信はしない）
+  if (now < Date.parse("2026-12-27T01:00:00Z")) {
+    for (const path of ["message/quota", "message/quota/consumption"]) {
       try {
-        const r = await fetch("https://api.line.me/v2/bot/" + path, { headers: H });
-        const t = (await r.text()).slice(0, 300).replace(/https?:\/\/\S+/g, "[url]");
-        console.log("LINE点検", path.replace(GROUP, "GROUP"), r.status, t);
-      } catch (e) { console.log("LINE点検", path.replace(GROUP, "GROUP"), "error", String(e)); }
+        const r = await fetch("https://api.line.me/v2/bot/" + path, { headers: { Authorization: "Bearer " + TOKEN } });
+        console.log("LINE点検", path, r.status, (await r.text()).slice(0, 200));
+      } catch (e) { console.log("LINE点検", path, "error", String(e)); }
     }
   }
   // 1分ごとに実行するので、「90秒〜150秒前に受付」の分だけを拾う（同じ予約を何度も送らないため）
@@ -80,6 +91,9 @@ export default async () => {
     if (Array.isArray(rows) && rows[0] && /^U[0-9a-f]{32}$/.test(rows[0].value || "")) adminId = rows[0].value;
   } catch (e) {}
 
+  // 営業時間外は音なしで送り、@中さんも付けない（2026-12-27 中さんの選択「1 音なし」）
+  const quiet = !inBusinessHours(now);
+  if (quiet) adminId = "";
   const body = adminId
     ? { type: "textV2", text: "{admin}\n" + text.slice(0, 4800).replace(/\{/g, "{{").replace(/\}/g, "}}"),
         substitution: { admin: { type: "mention", mentionee: { type: "user", userId: adminId } } } }
@@ -87,7 +101,7 @@ export default async () => {
   let pr = await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN },
-    body: JSON.stringify({ to: GROUP, messages: [body] }),
+    body: JSON.stringify({ to: GROUP, messages: [body], notificationDisabled: quiet }),
   });
   let firstErr = "";
   if (!pr.ok) { firstErr = (await pr.text()).slice(0, 300); console.log("LINEグループ送信失敗（メンション付き）", pr.status, firstErr); }
@@ -96,13 +110,14 @@ export default async () => {
     pr = await fetch("https://api.line.me/v2/bot/message/push", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN },
-      body: JSON.stringify({ to: GROUP, messages: [{ type: "text", text: text.slice(0, 4900) }] }),
+      body: JSON.stringify({ to: GROUP, messages: [{ type: "text", text: text.slice(0, 4900) }], notificationDisabled: quiet }),
     });
   }
   if (!pr.ok) {
     const t = adminId ? (await pr.text()).slice(0, 300) : firstErr;
     console.log("LINEグループ送信失敗", pr.status, t);
-    return new Response("send failed " + pr.status, { status: 500 });
+    // 500を返すとNetlifyが同じ回をやり直し、同じ予約を何度も送ろうとするので、200で終える（記録は上のログ）
+    return new Response("send failed " + pr.status);
   }
   return new Response("sent " + list.length);
 };
