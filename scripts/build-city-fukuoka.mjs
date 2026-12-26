@@ -121,6 +121,35 @@ ${SRC}
   });
 }
 
+// ---------- 福岡市の近くの市（代行なうの営業エリア） ----------
+const CITIES = [
+  ["那珂川市", "nakagawa", "博多南駅・片縄・松木", "city-nakagawa.html"],
+  ["春日市", "kasuga", "春日原・白水・須玖", "city-kasuga.html"],
+  ["大野城市", "onojo", "白木原・下大利・雑餉隈", "city-onojo.html"],
+  ["太宰府市", "dazaifu", "西鉄太宰府・都府楼・五条", "city-dazaifu.html"],
+];
+for (const [w, k, town, cityPage] of CITIES) {
+  const L = D.rows.filter((r) => r.area === w), N = L.length;
+  if (!N || !fs.existsSync(path.join(ROOT, cityPage))) continue;
+  const others = CITIES.filter((x) => x[0] !== w).map(([w2, , , p2]) => `<a href="${p2}">${esc(w2)}</a>`).join("・");
+  apply(cityPage, {
+    title: `${w}の運転代行一覧｜認定${N}社の料金・電話番号を比較｜代行NOW`,
+    desc: `${w}（${town}ほか）の運転代行${N}社（福岡県公安委員会認定）を一覧で紹介。空車状況・料金を比較して、そのまま電話できます。`,
+    h1: `${w}の運転代行一覧（認定${N}社）`,
+    sum: `<p class="intro">${esc(w)}には、福岡県公安委員会の認定を受けた運転代行業者が <b>${N}社</b> あります（${esc(D.asof)}現在・福岡県警察の認定業者一覧より）。<a href="#all">${esc(w)}の業者一覧を見る</a>・<a href="city-fukuoka.html">福岡市の運転代行一覧（${rows.length}社）</a></p>`,
+    list: `<div class="sec" id="all">
+<h2>${esc(w)}の運転代行 認定業者一覧（${N}社）</h2>
+<p>福岡県警察が公表している認定業者一覧（${esc(D.asof)}現在）から、${esc(w)}に営業所がある運転代行業者を並べました。業者名を押すと、その業者のページ（電話番号・料金を掲載している業者はその情報）を開きます。<a href="denwacho-${k}.html">電話帳で見る</a></p>
+${ul(L)}
+<p class="wt">近くの市：${others}・<a href="city-fukuoka.html">福岡市</a></p>
+${SRC}
+</div>`,
+    ld: itemList(`${w}の運転代行一覧（認定${N}社）`, `https://daikounaw.com/${cityPage}`, L),
+    faqQ: `${w}に運転代行業者は何社ありますか？`,
+    faqA: `${D.asof}現在、福岡県公安委員会の認定を受けて${w}に営業所がある運転代行業者は${N}社です（福岡県警察の認定業者一覧より）。業者名はこのページの一覧で見られます。`,
+  });
+}
+
 // ---------- 電話帳から一覧ページへのリンク ----------
 function link(file, before, html) {
   const P = path.join(ROOT, file);
@@ -135,6 +164,10 @@ function link(file, before, html) {
 for (const [w, k, , cityPage] of WARDS) {
   link(`denwacho-fukuoka-${k}.html`, '<div class="sec">\n<h2>福岡地区のほかの地域</h2>',
     `<p class="note"><a href="${cityPage}" style="color:var(--yel)">${esc(w)}の運転代行一覧（空車・料金で比較） ›</a>　<a href="city-fukuoka.html" style="color:var(--yel)">福岡市の運転代行一覧（${rows.length}社） ›</a></p>`);
+}
+for (const [w, k, , cityPage] of CITIES) {
+  link(`denwacho-${k}.html`, '<div class="sec">\n<h2>福岡地区のほかの地域</h2>',
+    `<p class="note"><a href="${cityPage}" style="color:var(--yel)">${esc(w)}の運転代行一覧（空車・料金で比較） ›</a>　<a href="city-fukuoka.html" style="color:var(--yel)">福岡市の運転代行一覧 ›</a></p>`);
 }
 link("denwacho.html", '<div class="sec">\n<h2>地域から探す</h2>',
   `<p class="note"><a href="city-fukuoka.html" style="color:var(--yel)">福岡市の運転代行一覧（認定${rows.length}社を区別に） ›</a>　<a href="yasui-fukuoka.html" style="color:var(--yel)">福岡市の安い運転代行ランキング ›</a></p>`);
