@@ -17,6 +17,17 @@ function jst(iso) {
 export default async () => {
   if (!TOKEN || !GROUP) return new Response("not configured");
   const now = Date.now();
+  // 一時的な点検（2026-12-27 6:00 JSTまで）：グループに流れない原因を調べるため、LINEの状態を記録する。トークンは記録しない
+  if (now < Date.parse("2026-12-26T21:00:00Z")) {
+    const H = { Authorization: "Bearer " + TOKEN };
+    for (const path of ["message/quota", "message/quota/consumption", "group/" + GROUP + "/summary", "group/" + GROUP + "/members/count"]) {
+      try {
+        const r = await fetch("https://api.line.me/v2/bot/" + path, { headers: H });
+        const t = (await r.text()).slice(0, 300).replace(/https?:\/\/\S+/g, "[url]");
+        console.log("LINE点検", path.replace(GROUP, "GROUP"), r.status, t);
+      } catch (e) { console.log("LINE点検", path.replace(GROUP, "GROUP"), "error", String(e)); }
+    }
+  }
   // 1分ごとに実行するので、「90秒〜150秒前に受付」の分だけを拾う（同じ予約を何度も送らないため）
   const from = new Date(now - 150 * 1000).toISOString();
   const to = new Date(now - 90 * 1000).toISOString();
@@ -78,6 +89,8 @@ export default async () => {
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN },
     body: JSON.stringify({ to: GROUP, messages: [body] }),
   });
+  let firstErr = "";
+  if (!pr.ok) { firstErr = (await pr.text()).slice(0, 300); console.log("LINEグループ送信失敗（メンション付き）", pr.status, firstErr); }
   // メンション付きで送れなかったときは、普通の文で送り直す
   if (!pr.ok && adminId) {
     pr = await fetch("https://api.line.me/v2/bot/message/push", {
@@ -85,6 +98,11 @@ export default async () => {
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + TOKEN },
       body: JSON.stringify({ to: GROUP, messages: [{ type: "text", text: text.slice(0, 4900) }] }),
     });
+  }
+  if (!pr.ok) {
+    const t = adminId ? (await pr.text()).slice(0, 300) : firstErr;
+    console.log("LINEグループ送信失敗", pr.status, t);
+    return new Response("send failed " + pr.status, { status: 500 });
   }
   return new Response("sent " + list.length);
 };
