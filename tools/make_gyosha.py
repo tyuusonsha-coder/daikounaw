@@ -98,6 +98,8 @@ def page(o):
         city_html = '<a href="%s">%sの運転代行一覧（空車・料金）›</a>　' % (cp, e(city))
     if city.startswith("福岡市") and cp != "city-fukuoka.html":
         city_html += '<a href="city-fukuoka.html">福岡市の運転代行一覧 ›</a>　'
+    if cp:
+        city_html += '<a href="yasui-fukuoka.html">福岡市の安い運転代行ランキング ›</a>　'
     tel_q = "https://www.google.com/search?q=" + q("%s %s 運転代行 電話番号" % (name, city))
     map_q = "https://www.google.com/maps/search/" + q("%s %s" % (name, city))
     tel_a = ('<a href="%s" target="_blank" rel="noopener">電話番号を調べる</a>' % tel_q if not L else
