@@ -189,3 +189,27 @@ for (const [w, k, , cityPage] of CITIES) {
 }
 link("denwacho.html", '<div class="sec">\n<h2>地域から探す</h2>',
   `<p class="note"><a href="city-fukuoka.html" style="color:var(--yel)">福岡市の運転代行一覧（認定${rows.length}社を区別に） ›</a>　<a href="yasui-fukuoka.html" style="color:var(--yel)">福岡市の安い運転代行ランキング ›</a></p>`);
+
+// ---------- 福岡県の運転代行を探す（area.html）：社数のよくある質問 ----------
+{
+  const P = path.join(ROOT, "area.html");
+  if (fs.existsSync(P)) {
+    let s = fs.readFileSync(P, "utf8");
+    const total = D.rows.length, nF = rows.length;
+    const cnt = (a) => D.rows.filter((r) => r.area === a).length;
+    const qa = [
+      ["福岡県に運転代行業者は何社ありますか？", `${D.asof}現在、福岡県公安委員会の認定を受けた運転代行業者は${total}社です（福岡県警察の認定業者一覧より）。地域ごとの業者は運転代行の電話帳で見られます。`],
+      ["福岡市と近くの市には何社ありますか？", `${D.asof}現在、福岡市に営業所がある認定業者は${nF}社、那珂川市${cnt("那珂川市")}社、春日市${cnt("春日市")}社、大野城市${cnt("大野城市")}社、太宰府市${cnt("太宰府市")}社です（福岡県警察の認定業者一覧より）。`],
+    ];
+    const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+    const ldb = `<!--AREAFAQLD--><script type="application/ld+json">\n${JSON.stringify(faq)}\n</script><!--/AREAFAQLD-->`;
+    const html = `<!--AREAFAQ--><div class="sec">\n<h2>よくあるご質問</h2>\n${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}\n<p><a href="city-fukuoka.html">福岡市の運転代行一覧（${nF}社）</a>・<a href="denwacho.html">運転代行の電話帳（${total}社）</a></p>\n</div><!--/AREAFAQ-->\n`;
+    s = s.replace(/<!--AREAFAQLD-->[\s\S]*?<!--\/AREAFAQLD-->\n?/, "").replace(/<!--AREAFAQ-->[\s\S]*?<!--\/AREAFAQ-->\n?/, "");
+    if (s.includes('<link rel="canonical"') && s.includes('<div class="biz">')) {
+      s = s.replace('<link rel="canonical"', ldb + "\n" + '<link rel="canonical"');
+      s = s.replace('<div class="biz">', html + '<div class="biz">');
+      fs.writeFileSync(P, s);
+      console.log("area.html faq ok");
+    } else console.log("area.html 目印なし（スキップ）");
+  }
+}
