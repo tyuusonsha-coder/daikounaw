@@ -106,9 +106,9 @@ function apply(file, { title, desc, h1, sum, list, ld, faqQ, faqA, extra = [] })
     return `<h3 id="ward-${k}">${esc(w)}の運転代行（${L.length}社）</h3><p class="wt">${esc(town)}ほか｜<a href="${cityPage}">${esc(short(w))}の空車・料金を見る</a>｜<a href="denwacho-fukuoka-${k}.html">電話帳で見る</a></p>${ul(L)}`;
   }).join("\n");
   apply("city-fukuoka.html", {
-    title: `福岡市の運転代行一覧｜認定${N}社の料金・電話番号を区別に比較｜代行NOW`,
-    desc: `福岡市の運転代行${N}社（福岡県公安委員会認定）を区別に一覧で紹介。中洲・天神・博多ほか福岡市全域の空車状況・料金相場・安い順・電話番号を比較して、そのまま電話できます。`,
-    h1: `福岡市の運転代行一覧（認定${N}社）`,
+    title: `福岡市の代行・運転代行一覧（認定${N}社）｜中洲・天神・博多の料金と電話番号｜代行NOW`,
+    desc: `福岡市で代行（運転代行）を探す方へ。福岡県公安委員会の認定を受けた${N}社を区別に一覧で紹介。中洲・天神・博多駅・西新ほか福岡市全域の空車状況・料金相場・電話番号を比べて、そのまま電話できます。`,
+    h1: `福岡市の代行・運転代行一覧（認定${N}社）`,
     sum: `<p class="intro">福岡市には、福岡県公安委員会の認定を受けた運転代行業者が <b>${N}社</b> あります（${esc(D.asof)}現在・福岡県警察の認定業者一覧より）。区ごとの内訳：${WARDS.map(([w, k]) => `<a href="#ward-${k}">${esc(short(w))}${by(w).length}社</a>`).join("・")}</p>`,
     list: `<div class="sec" id="all">
 <h2>福岡市の運転代行 認定業者一覧（区別・${N}社）</h2>
