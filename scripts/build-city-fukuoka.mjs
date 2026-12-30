@@ -8,6 +8,13 @@ import { fileURLToPath } from "url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const D = JSON.parse(fs.readFileSync(path.join(ROOT, "data/daikou/fukuoka.json"), "utf8"));
 const OWN = "901131";
+// 電話番号・営業時間・料金を載せている業者（代行なう・無料掲載・代行NOW登録）。一覧の前に並べて、最初のHTMLに書く
+const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "data/daikou", f), "utf8"));
+const INFO = { ...J("registered.json") };
+for (const [n, L] of Object.entries(J("listed.json"))) INFO[n] = { ...L, fare: `${L.fare}、以降${L.per_km}` };
+INFO[OWN] = { company_id: "daikounaw", tel: "050-1724-3179", hours: "24時間・年中無休（お電話は21:00〜翌6:00、金・土は翌7:00まで）", fare: "初乗り400円（御願有）、以降1kmごと350円（20km超は1kmごと300円）" };
+const rank = (r) => (r.nintei === OWN ? 0 : INFO[r.nintei] ? 1 : 2);
+D.rows = D.rows.map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
 const WARDS = [
   ["福岡市中央区", "chuo", "天神・大名・薬院・赤坂", "city-chuo.html"],
   ["福岡市博多区", "hakata", "中洲・博多駅・祇園", "city-hakataku.html"],
@@ -31,11 +38,15 @@ const CSS = `.intro a{font-weight:800}
 .wl li a{color:var(--text)!important;text-decoration:none}
 .wl li span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
 .wl li span.own{display:inline-block;font-size:10px;color:#241400;background:var(--amber);border-radius:5px;padding:1px 5px;margin:0 0 0 4px}
+.wl li.reg{grid-column:1/-1;border-color:#3ddc84}
+.wl li.reg a.t{color:var(--amber)!important;font-weight:900;white-space:nowrap}
 .src{font-size:11px!important;color:var(--muted)}
 `;
 const ul = (L) => `<ul class="wl">${L.map((r) => {
   const nm = has(r.nintei) ? `<a href="gyosha-${r.nintei}.html">${esc(r.name)}</a>` : esc(r.name);
   const tag = r.nintei === OWN ? ' <span class="own">運営会社</span>' : "";
+  const I = INFO[r.nintei];
+  if (I) return `<li class="reg">${nm}${tag}<span>第${r.nintei}号</span><span>営業：${esc(I.hours)}</span>${I.fare ? `<span>料金：${esc(I.fare)}</span>` : ""}<span>電話：<a class="t" href="tel:${I.tel}" data-co="${I.company_id}">${I.tel}</a></span></li>`;
   return `<li>${nm}${tag}<span>第${r.nintei}号</span></li>`;
 }).join("")}</ul>`;
 const itemList = (name, url, L) => ({
@@ -48,6 +59,8 @@ function apply(file, { title, desc, h1, sum, list, ld, faqQ, faqA, extra = [] })
   let s = fs.readFileSync(P, "utf8");
   const put = (re, val, label) => { if (!re.test(s)) throw new Error(file + " 見つからない: " + label); s = s.replace(re, () => val); };
   // 初回だけ：目印とCSSを入れる
+  if (s.includes(".wl{") && !s.includes(".wl li.reg{")) s = s.replace(".src{font-size:11px!", ".wl li.reg{grid-column:1/-1;border-color:#3ddc84}\n.wl li.reg a.t{color:var(--amber)!important;font-weight:900;white-space:nowrap}\n.src{font-size:11px!");
+  if (!s.includes("/calltrack.js")) s = s.replace("</head>", `<script src="/calltrack.js" defer></script>\n</head>`);
   if (!s.includes(".wl{")) s = s.replace("</style>", CSS + "</style>");
   if (!s.includes('rel="preconnect" href="https://kjfmcpwstubgezebmstt.supabase.co"')) s = s.replace('<link rel="canonical"', '<link rel="preconnect" href="https://kjfmcpwstubgezebmstt.supabase.co" crossorigin>\n<link rel="canonical"');
   if (!s.includes("<!--CITYSUM-->")) put(/(<p class="intro">[\s\S]*?<\/p>\n)/, "$1<!--CITYSUM--><!--/CITYSUM-->\n".replace("$1", s.match(/<p class="intro">[\s\S]*?<\/p>\n/)[0]), "intro");

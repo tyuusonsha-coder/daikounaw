@@ -6,7 +6,7 @@
    - 電話帳のトップ（denwacho.html）：登録業者の一覧を出す
    電話帳プラス（有料・黄色の PR 枠）とは別の、無料の印。PR 枠に出ている業者の重ねた行（.plusdup）にはさわらない。 */
 (function(){
-  var URL="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/companies?select=id,name,phone,license_no,areas,base_fare,per_km,price_note,is_open,free_cars,status_updated_at&license_no=not.is.null";
+  var URL="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/companies?select=id,name,phone,license_no,areas,base_fare,per_km,price_note,hours,is_open,free_cars,status_updated_at&license_no=not.is.null";
   var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
   var OWN="901131"; /* 代行なう（掲載元）は別の表示があるので除く */
   var GREEN="#3ddc84";
@@ -121,8 +121,12 @@
     cover.parentNode.insertBefore(box,cover.nextSibling);
     [].slice.call(document.querySelectorAll("table.dt tr")).forEach(function(tr){
       var th=tr.querySelector("th"), td=tr.querySelector("td");
-      if(!th||!td||td.textContent.indexOf("未掲載")<0)return;
-      if(th.textContent==="電話番号"&&tel(c))td.innerHTML='<a href="tel:'+esc(tel(c))+'" data-co="'+esc(c.id)+'">'+esc(c.phone)+'</a>（代行NOWに登録）';
+      if(!th||!td)return;
+      /* 登録内容の写しの欄は、いまの登録内容で上書きする */
+      var reg=td.getAttribute("data-reg");
+      if(reg==="hours"&&c.hours){td.textContent=c.hours;return}
+      if(!reg&&td.textContent.indexOf("未掲載")<0)return;
+      if(th.textContent==="電話番号"&&tel(c)&&td.textContent.replace(/[^\d]/g,"")!==tel(c).replace(/[^\d]/g,""))td.innerHTML='<a href="tel:'+esc(tel(c))+'" data-co="'+esc(c.id)+'">'+esc(c.phone)+'</a>（代行NOWに登録）';
       if(th.textContent.indexOf("料金")===0&&f)td.textContent=f+"（代行NOWに登録）";
     });
   }

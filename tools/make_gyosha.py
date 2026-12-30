@@ -65,15 +65,20 @@ def page(o):
     name, city, num = o["name"], o["city"], o["num"]
     e = html.escape
     L = LISTED.get(num)
+    R = REG.get(num)
     url = "https://daikounaw.com/gyosha-%s.html" % num
     if L or num == OWN:
         title = "%s｜%sの運転代行 料金・電話番号｜代行NOW" % (name, city)
+    elif R:
+        title = "%s｜%sの運転代行 %s電話番号・営業時間｜代行NOW" % (name, city, "料金・" if R["fare"] else "")
     else:
         title = "%s｜%sの運転代行（認定 第%s号）｜代行NOW" % (name, city, num)
     desc = ("%sは%sに営業所がある運転代行業者です（福岡県公安委員会認定 第%s号）。"
             "電話番号・場所の調べ方と、%sのほかの運転代行業者を掲載しています。") % (name, city, num, city)
     if L:
         desc = desc.replace("電話番号・場所の調べ方と、", "電話番号・料金・営業時間と、")
+    elif R:
+        desc = desc.replace("電話番号・場所の調べ方と、", "電話番号・営業時間%sと、" % ("・料金" if R["fare"] else ""))
     same = [n for n in by_page[o["page"]] if n != num]
     same_html = "".join('<a href="gyosha-%s.html">%s</a>' % (n, e(ops[n]["name"])) for n in same)
     crumb_ld = ('{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
@@ -86,8 +91,8 @@ def page(o):
            "name": name, "url": url, "description": "%sに営業所がある運転代行業者（福岡県公安委員会認定 第%s号）" % (city, num),
            "address": {"@type": "PostalAddress", "addressRegion": "福岡県", "addressLocality": city.replace("福岡県", ""), "addressCountry": "JP"},
            "identifier": {"@type": "PropertyValue", "propertyID": "福岡県公安委員会 運転代行業 認定番号", "value": "第%s号" % num}}
-    if L:
-        biz["telephone"] = L["tel"]
+    if L or R:
+        biz["telephone"] = (L or R)["tel"]
     elif num == OWN:
         biz["telephone"] = "050-1724-3179"
         biz["sameAs"] = ["https://dnud.jp/"]
@@ -102,8 +107,8 @@ def page(o):
         city_html += '<a href="yasui-fukuoka.html">福岡市の安い運転代行ランキング ›</a>　'
     tel_q = "https://www.google.com/search?q=" + q("%s %s 運転代行 電話番号" % (name, city))
     map_q = "https://www.google.com/maps/search/" + q("%s %s" % (name, city))
-    tel_a = ('<a href="%s" target="_blank" rel="noopener">電話番号を調べる</a>' % tel_q if not L else
-             '<a class="tel" href="tel:%s" data-co="%s">電話する</a>' % (L["tel"], L["company_id"]))
+    tel_a = ('<a href="%s" target="_blank" rel="noopener">電話番号を調べる</a>' % tel_q if not (L or R) else
+             '<a class="tel" href="tel:%s" data-co="%s">電話する</a>' % ((L or R)["tel"], (L or R)["company_id"]))
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -147,7 +152,7 @@ def page(o):
 <tr><th>業者名</th><td>{e(name)}</td></tr>
 <tr><th>営業所の所在地</th><td>{e(city)}</td></tr>
 <tr><th>認定番号</th><td>福岡県公安委員会 第{num}号</td></tr>
-{o.get('rows') or listed_rows(L) or DEFAULT_ROWS}
+{o.get('rows') or listed_rows(L) or reg_rows(R) or DEFAULT_ROWS}
 </table>
 <div class="acts">{tel_a}<a href="{map_q}" target="_blank" rel="noopener">地図で探す</a></div>
 </div>
@@ -174,6 +179,19 @@ DEFAULT_ROWS = """<tr><th>電話番号</th><td>未掲載（業者の方からの
 # 業者さんから連絡をもらって載せている情報（無料掲載）。電話帳の地域ページは scripts/build-daikou.mjs が同じファイルを読む
 with open("data/daikou/listed.json", encoding="utf-8") as fh:
     LISTED = json.load(fh)
+# 代行NOWに登録している業者の電話番号・営業時間・料金（companies の登録内容の写し）。検索エンジンが最初のHTMLで読めるようにする
+with open("data/daikou/registered.json", encoding="utf-8") as fh:
+    REG = {k: v for k, v in json.load(fh).items() if k not in LISTED}
+
+
+def reg_rows(R):
+    if not R:
+        return ""
+    e = html.escape
+    return ('<tr><th>電話番号</th><td data-reg="tel"><a href="tel:%s" data-co="%s" style="color:inherit">%s</a>（代行NOWに登録）</td></tr>\n'
+            '<tr><th>営業時間</th><td data-reg="hours">%s</td></tr>\n'
+            '<tr><th>料金</th><td data-reg="fare">%s</td></tr>') % (
+        R["tel"], R["company_id"], R["tel"], e(R["hours"]), e(R["fare"] or "未掲載（業者へご確認ください）"))
 
 
 def listed_rows(L):
@@ -226,3 +244,7 @@ block = "\n  <!-- gyosha -->\n" + "".join(
 s = s.replace("\n</urlset>", block + "\n</urlset>")
 write("sitemap.xml", s)
 print("業者ページ: %d件" % len(ops))
+
+# 5. 電話帳プラスの案内ページと、電話帳からのリンクを作り直す（build-daikou.mjs で電話帳を作り直すとリンクが消えるため）
+import subprocess, sys
+subprocess.run([sys.executable, "tools/make_denwacho_plus.py"], check=True)

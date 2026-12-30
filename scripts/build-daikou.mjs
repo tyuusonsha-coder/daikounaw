@@ -13,6 +13,7 @@ const txt = fs.readFileSync(RAW, "utf8");
 const OWN = { nintei: "901131", tel: "050-1724-3179", url: "https://dnud.jp/" };
 // 業者さんから連絡をもらって電話番号・料金を載せている業者（無料掲載）。業者ページは tools/make_gyosha.py が同じファイルを読む
 const LISTED = JSON.parse(fs.readFileSync(path.join(ROOT, "data/daikou/listed.json"), "utf8"));
+const REG = JSON.parse(fs.readFileSync(path.join(ROOT, "data/daikou/registered.json"), "utf8"));
 
 // ---------- 読み取り ----------
 const z2h = (s) => s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
@@ -127,9 +128,9 @@ function page({ file, title, desc, lds, body, back = ["nowpage.html", "← ナ�
 <meta property="og:url" content="${url}">
 <link rel="canonical" href="${url}">
 ${lds.map(ld).join("")}<style>${CSS}</style>
-<script src="/calltrack.js" defer></script>
+${file.startsWith("denwacho") ? `<script src="/calltrack.js" defer></script>
 <script src="/touroku.js" defer></script>
-</head>
+` : ""}</head>
 <body>
 <div class="wrap">
 <div class="top">
@@ -155,6 +156,12 @@ const card = (r) => {
     return `<div class="co"><div class="nm">${esc(r.name)}</div>
 <div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号｜${esc(L.fare)}</div>
 <div class="acts"><a class="tel" href="tel:${L.tel}" data-co="${L.company_id}">電話する</a><a href="gyosha-${r.nintei}.html">料金・営業時間</a></div></div>`;
+  }
+  const R = REG[r.nintei];
+  if (R) {
+    return `<div class="co"><div class="nm">${esc(r.name)}</div>
+<div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号｜営業 ${esc(R.hours)}</div>
+<div class="acts"><a class="tel" href="tel:${R.tel}" data-co="${R.company_id}">電話する</a><a href="gyosha-${r.nintei}.html">電話番号・営業時間</a></div></div>`;
   }
   return `<div class="co"><div class="nm">${esc(r.name)}</div>
 <div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号</div>
@@ -443,7 +450,11 @@ ${FCFOOT}` });
 }
 const keepF = new Set([fcHub, ...PREFS.map(([sl]) => `${KYO}-${sl}.html`), ...AREAS.map((a) => `${KYO}-fukuoka-${a.slug}.html`)]);
 // 以前のFCナウのURLを協力ナウへ転送する
-fs.writeFileSync(path.join(ROOT, "_redirects"), [
+// _redirects に手で入れた行（受注画面の転送など）は残す
+const RD = path.join(ROOT, "_redirects");
+const rdKeep = fs.existsSync(RD) ? fs.readFileSync(RD, "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("/fcnow")) : [];
+fs.writeFileSync(RD, [
+  ...rdKeep,
   `/fcnow.html /${fcHub} 301`,
   ...PREFS.map(([sl]) => `/fcnow-${sl}.html /${KYO}-${sl}.html 301`),
   ...AREAS.map((a) => `/fcnow-fukuoka-${a.slug}.html /${KYO}-fukuoka-${a.slug}.html 301`),
@@ -452,8 +463,8 @@ fs.writeFileSync(path.join(ROOT, "_redirects"), [
 // 古い地域ページを消す
 const keep = new Set([hubFile, ...AREAS.map((a) => `denwacho-${a.slug}.html`)]);
 const keepK = new Set([kHub, ...AREAS.map((a) => `kyujin-${a.slug}.html`)]);
-for (const f of fs.readdirSync(ROOT)) if (/^denwacho.*\.html$/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(ROOT, f));
-for (const f of fs.readdirSync(ROOT)) if (/^kyujin.*\.html$/.test(f) && !keepK.has(f)) fs.unlinkSync(path.join(ROOT, f));
+for (const f of fs.readdirSync(ROOT)) if (/^denwacho.*\.html$/.test(f) && !/^denwacho-plus/.test(f) && !keep.has(f)) fs.unlinkSync(path.join(ROOT, f));
+for (const f of fs.readdirSync(ROOT)) if (/^kyujin.*\.html$/.test(f) && f !== "kyujin-sagashikata.html" && !keepK.has(f)) fs.unlinkSync(path.join(ROOT, f));
 for (const f of fs.readdirSync(ROOT)) if (/^fcnow.*\.html$/.test(f)) fs.unlinkSync(path.join(ROOT, f));
 for (const f of fs.readdirSync(ROOT)) if (/^kyouryoku.*\.html$/.test(f) && !keepF.has(f)) fs.unlinkSync(path.join(ROOT, f));
 
