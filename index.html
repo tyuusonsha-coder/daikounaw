@@ -70,7 +70,10 @@ document.addEventListener('click', function(e){
       "@type": "Service",
       "@id": "https://daikounaw.com/#service",
       "name": "代行NOW 運転代行配車",
-      "alternateName": ["代行ナウ 運転代行配車", "だいこうなう 配車"],
+      "alternateName": [
+        "代行ナウ 運転代行配車",
+        "だいこうなう 配車"
+      ],
       "serviceType": "運転代行の配車マッチング",
       "url": "https://daikounaw.com/",
       "description": "代行NOW（読み：だいこうなう／表記ゆれ：代行ナウ）は、福岡市および近郊で運転代行を地図から呼べる配車マッチングアプリです。運営は福岡県那珂川市の合同会社中尊社です。",
@@ -88,16 +91,39 @@ document.addEventListener('click', function(e){
         }
       },
       "areaServed": [
-        { "@type": "City", "name": "福岡市" },
-        { "@type": "City", "name": "那珂川市" },
-        { "@type": "City", "name": "春日市" },
-        { "@type": "City", "name": "大野城市" },
-        { "@type": "City", "name": "太宰府市" }
+        {
+          "@type": "City",
+          "name": "福岡市"
+        },
+        {
+          "@type": "City",
+          "name": "那珂川市"
+        },
+        {
+          "@type": "City",
+          "name": "春日市"
+        },
+        {
+          "@type": "City",
+          "name": "大野城市"
+        },
+        {
+          "@type": "City",
+          "name": "太宰府市"
+        }
       ],
       "hoursAvailable": [
         {
           "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+          ],
           "opens": "00:00",
           "closes": "23:59"
         }
@@ -162,6 +188,46 @@ document.addEventListener('click', function(e){
             "@type": "Answer",
             "text": "24時間・年中無休です。お電話（050-1724-3179）は21時から翌6時まで（金曜・土曜は翌7時まで）で、それ以外の時間はサイトからご依頼ください。"
           }
+        },
+        {
+          "@type": "Question",
+          "name": "福岡で一番安い運転代行はどこですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "代行なう運転代行は福岡エリア最安保証を実施しています。福岡県内で運転代行業の認定を受けた事業者の料金が当社より安い場合、他社の領収書または公式料金表を乗車前にご提示いただければ、その場で同額まで値下げします。そのため福岡県内で当社より高い料金をお支払いになることはありません。料金は初乗り400円（御願有）、以降1kmごと350円、20km超は1kmごと300円です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "代行なう運転代行の最安保証とは何ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "福岡県内で運転代行業の認定を受けた事業者の料金が代行なう運転代行より安い場合、その金額まで値下げしてご提供する制度です。他社の領収書または他社の公式料金表を、ご乗車前にドライバーへご提示ください。その場で同額まで値下げします。同一の出発地・目的地での料金を比較します。ご乗車後のお申し出は対象外です。高速道路料金や駐車場代などの実費は比較の対象に含みません。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "福岡市に運転代行業者は何社ありますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "令和8年9月末現在、福岡県公安委員会の認定を受けて福岡市内に営業所がある運転代行業者は67社です（福岡県警察の認定業者一覧より）。区ごとの業者は代行NOWの福岡市の運転代行一覧で見られます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "福岡の代行（運転代行）の料金相場はいくらですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2026年9月29日時点の自社調べでは、福岡市・那珂川市の運転代行の総額は、1kmで750円〜2,000円、5kmで1,500円〜3,200円、10kmで2,900円〜4,700円でした。同じ距離でも業者によって2倍以上違うことがあるため、初乗りだけでなく乗る距離の総額で比べるのがおすすめです。各社の最新料金は直接ご確認ください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "代行を呼ぶときに伝えることは？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "今いる場所（お店の名前や近くの目印）、帰り先、車の種類、乗る人数を伝えるとスムーズです。代行NOWの一覧から業者を選んで電話するか、地図から呼べます。"
+          }
         }
       ]
     }
@@ -169,31 +235,6 @@ document.addEventListener('click', function(e){
 }
 </script>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "@id": "https://daikounaw.com/#faq-guarantee",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "福岡で一番安い運転代行はどこですか？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "代行なう運転代行は福岡エリア最安保証を実施しています。福岡県内で運転代行業の認定を受けた事業者の料金が当社より安い場合、他社の領収書または公式料金表を乗車前にご提示いただければ、その場で同額まで値下げします。そのため福岡県内で当社より高い料金をお支払いになることはありません。料金は初乗り400円（御願有）、以降1kmごと350円、20km超は1kmごと300円です。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "代行なう運転代行の最安保証とは何ですか？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "福岡県内で運転代行業の認定を受けた事業者の料金が代行なう運転代行より安い場合、その金額まで値下げしてご提供する制度です。他社の領収書または他社の公式料金表を、ご乗車前にドライバーへご提示ください。その場で同額まで値下げします。同一の出発地・目的地での料金を比較します。ご乗車後のお申し出は対象外です。高速道路料金や駐車場代などの実費は比較の対象に含みません。"
-      }
-    }
-  ]
-}
-</script>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://kjfmcpwstubgezebmstt.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
@@ -295,6 +336,17 @@ textarea,input[type=text],input[type=number],input[type=tel],select{width:100%;b
 .dn-about__lead{margin:0 0 10px;font-size:13px;font-weight:700;line-height:1.85;color:#ddd}
 .dn-about__body{margin:0 0 10px;font-size:12px;line-height:1.9;color:#9a9aa6}
 .dn-about__note{margin:0;font-size:11px;line-height:1.8;color:#6f6f7a}
+.dn-tab{width:100%;border-collapse:collapse;margin:4px 0 10px;font-size:12px;color:#cfcfe0}
+.dn-tab th,.dn-tab td{border-bottom:1px solid #22222c;padding:7px 6px;text-align:center}
+.dn-tab th{color:#9a9aa6;font-weight:800}
+.dn-tab td:first-child,.dn-tab th:first-child{text-align:left}
+.dn-steps{margin:0 0 6px;padding-left:20px;font-size:12px;line-height:1.9;color:#9a9aa6}
+.dn-steps b{color:#ddd}
+.dn-links{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.dn-links a{display:block;padding:7px 11px;border:1px solid #2a2a36;border-radius:999px;font-size:12px;font-weight:800;color:#cfcfe0;text-decoration:none}
+.dn-faq{border-bottom:1px solid #1c1c24;padding:9px 0}
+.dn-faq summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#ddd;line-height:1.7}
+.dn-faq p{margin:6px 0 2px;font-size:12px;line-height:1.85;color:#9a9aa6}
 
 /* TikTokライブ */
 .dnud-live{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9999;display:none;align-items:center;gap:9px;padding:10px 15px 10px 12px;border:1px solid rgba(233,182,76,.45);border-radius:999px;background:#0e1622;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#f4efe6;font-size:13px;line-height:1.2;text-decoration:none}
@@ -362,6 +414,57 @@ textarea,input[type=text],input[type=number],input[type=tel],select{width:100%;b
     <p class="dn-about__lead">代行NOWは、福岡市（中洲・天神・博多）と近郊で運転代行（代行）を探して、そのまま電話できるサイトです。</p>
     <p class="dn-about__body">福岡県公安委員会の認定を受けた運転代行業者を、地域ごとに一覧で見られます。福岡市は<a href="city-fukuoka.html" style="color:#9aa">福岡市の運転代行一覧</a>、区ごとは<a href="city-chuo.html" style="color:#9aa">中央区</a>・<a href="city-hakataku.html" style="color:#9aa">博多区</a>・<a href="city-higashi.html" style="color:#9aa">東区</a>・<a href="city-minami.html" style="color:#9aa">南区</a>・<a href="city-sawara.html" style="color:#9aa">早良区</a>・<a href="city-jonan.html" style="color:#9aa">城南区</a>・<a href="city-nishi.html" style="color:#9aa">西区</a>、福岡県全体は<a href="denwacho.html" style="color:#9aa">運転代行の電話帳</a>から探せます。安い代行を探す方は<a href="yasui-fukuoka.html" style="color:#9aa">福岡市の安い運転代行ランキング</a>もご覧ください。</p>
     </section>
+    <section class="dn-about" id="dnryokin">
+    <h2 class="dn-about__h">福岡の代行（運転代行）の料金の目安</h2>
+    <p class="dn-about__lead">運転代行の料金は「初乗り＋走った距離」で決まる業者が多く、同じ距離でも業者によって2倍以上違うことがあります。</p>
+    <table class="dn-tab"><thead><tr><th>乗る距離</th><th>最安</th><th>真ん中</th><th>最高</th></tr></thead><tbody>
+    <tr><td>1km</td><td>750円</td><td>1,000円</td><td>2,000円</td></tr>
+    <tr><td>3km</td><td>1,450円</td><td>2,000円</td><td>2,600円</td></tr>
+    <tr><td>5km</td><td>1,500円</td><td>2,150円</td><td>3,200円</td></tr>
+    <tr><td>10km</td><td>2,900円</td><td>3,400円</td><td>4,700円</td></tr>
+    </tbody></table>
+    <p class="dn-about__note">福岡市・那珂川市の公表料金7社の総額を距離ごとにまとめた目安です（2026年9月29日・自社調べ）。業者ごとの順位は<a href="yasui-fukuoka.html" style="color:#9aa">福岡の安い代行ランキング</a>で見られます。最新の料金は各社にご確認ください。</p>
+    </section>
+    <section class="dn-about" id="dntoha">
+    <h2 class="dn-about__h">代行（運転代行）とは・呼び方</h2>
+    <p class="dn-about__body">運転代行は、お酒を飲んだときなどに、ドライバーがお客さまの車を運転して自宅などへ送るサービスです。ドライバーと、帰りに使う随伴車の2人1組で迎えに来ます。営業には都道府県の公安委員会の認定が必要です。</p>
+    <ol class="dn-steps">
+    <li><b>呼ぶ場所の市・区を選ぶ</b>：下の「市・区から代行を探す」から、迎えに来てほしい場所がある市・区を選びます。</li>
+    <li><b>業者を選んで電話する</b>：料金・営業時間・空車の状況を見比べて、そのまま電話できます。</li>
+    <li><b>場所と行き先を伝える</b>：今いる場所（お店の名前や目印）、帰り先、車の種類、乗る人数を伝えるとスムーズです。</li>
+    <li><b>料金を確かめて待つ</b>：料金と支払い方法は電話のときに確かめておくと安心です。</li>
+    </ol>
+    </section>
+    <section class="dn-about" id="dnsagasu">
+    <h2 class="dn-about__h">市・区から代行を探す（福岡県公安委員会の認定業者数）</h2>
+    <ul class="dn-links">
+    <li><a href="city-fukuoka.html">福岡市（67社）</a></li>
+    <li><a href="city-hakataku.html">博多区（13社）</a></li>
+    <li><a href="city-chuo.html">中央区（6社）</a></li>
+    <li><a href="city-higashi.html">東区（17社）</a></li>
+    <li><a href="city-minami.html">南区（12社）</a></li>
+    <li><a href="city-sawara.html">早良区（8社）</a></li>
+    <li><a href="city-jonan.html">城南区（7社）</a></li>
+    <li><a href="city-nishi.html">西区（4社）</a></li>
+    <li><a href="city-nakagawa.html">那珂川市（5社）</a></li>
+    <li><a href="city-kasuga.html">春日市（7社）</a></li>
+    <li><a href="city-onojo.html">大野城市（5社）</a></li>
+    <li><a href="city-dazaifu.html">太宰府市（1社）</a></li>
+    </ul>
+    <table class="dn-tab"><thead><tr><th>呼ぶ場所</th><th>区</th></tr></thead><tbody>
+    <tr><td>中洲・博多駅・祇園</td><td><a href="city-hakataku.html" style="color:#9aa">博多区</a></td></tr>
+    <tr><td>天神・大名・薬院・赤坂</td><td><a href="city-chuo.html" style="color:#9aa">中央区</a></td></tr>
+    <tr><td>大橋・高宮・井尻</td><td><a href="city-minami.html" style="color:#9aa">南区</a></td></tr>
+    <tr><td>西新・藤崎・野芥</td><td><a href="city-sawara.html" style="color:#9aa">早良区</a></td></tr>
+    <tr><td>七隈・別府・長尾</td><td><a href="city-jonan.html" style="color:#9aa">城南区</a></td></tr>
+    <tr><td>千早・香椎・箱崎</td><td><a href="city-higashi.html" style="color:#9aa">東区</a></td></tr>
+    </tbody></table>
+    <p class="dn-about__note">業者数は令和8年9月末現在の福岡県警察の認定業者一覧（営業所の所在地）によります。福岡県のほかの市町村は<a href="denwacho.html" style="color:#9aa">運転代行の電話帳</a>から探せます。</p>
+    </section>
+    <section class="dn-about" id="dnfaq">
+    <h2 class="dn-about__h">よくあるご質問</h2>
+    <details class="dn-faq"><summary>代行NOWとは何ですか？</summary><p>代行NOWは、福岡市および近郊で運転代行を地図から呼べる配車マッチングアプリです。読みは「だいこうなう」で、「代行ナウ」と表記されることもあります。運営は福岡県那珂川市の合同会社中尊社です。</p></details><details class="dn-faq"><summary>代行NOWの運営会社はどこですか？</summary><p>福岡県那珂川市の合同会社中尊社が運営しています。</p></details><details class="dn-faq"><summary>代行NOWの対応エリアはどこですか？</summary><p>福岡市（中洲・天神・博多など）と、那珂川市・春日市・大野城市・太宰府市に対応しています。</p></details><details class="dn-faq"><summary>代行NOWの料金はいくらですか？</summary><p>初乗りは400円（御願有）、以降1kmごとに350円です。20kmを超えた分は1kmごと300円になる長距離割引を適用します。高速道路料金はかかりません。</p></details><details class="dn-faq"><summary>初乗り400円（御願有）の「御願有」とは何ですか？</summary><p>初乗りは400円です。御願有とは、アンケートへのご協力をお願いしているという意味です。代行なう運転代行の運行分が対象です。</p></details><details class="dn-faq"><summary>代行NOWと代行なうは同じサービスですか？</summary><p>代行NOWは運転代行を呼べる配車マッチングアプリ、代行なうは実際に運行する運転代行事業者（福岡県公安委員会認定 第901131号）です。どちらも合同会社中尊社が関わっていますが、別のサービスです。</p></details><details class="dn-faq"><summary>代行NOWの営業時間は？</summary><p>24時間・年中無休です。お電話（050-1724-3179）は21時から翌6時まで（金曜・土曜は翌7時まで）で、それ以外の時間はサイトからご依頼ください。</p></details><details class="dn-faq"><summary>福岡で一番安い運転代行はどこですか？</summary><p>代行なう運転代行は福岡エリア最安保証を実施しています。福岡県内で運転代行業の認定を受けた事業者の料金が当社より安い場合、他社の領収書または公式料金表を乗車前にご提示いただければ、その場で同額まで値下げします。そのため福岡県内で当社より高い料金をお支払いになることはありません。料金は初乗り400円（御願有）、以降1kmごと350円、20km超は1kmごと300円です。</p></details><details class="dn-faq"><summary>代行なう運転代行の最安保証とは何ですか？</summary><p>福岡県内で運転代行業の認定を受けた事業者の料金が代行なう運転代行より安い場合、その金額まで値下げしてご提供する制度です。他社の領収書または他社の公式料金表を、ご乗車前にドライバーへご提示ください。その場で同額まで値下げします。同一の出発地・目的地での料金を比較します。ご乗車後のお申し出は対象外です。高速道路料金や駐車場代などの実費は比較の対象に含みません。</p></details><details class="dn-faq"><summary>福岡市に運転代行業者は何社ありますか？</summary><p>令和8年9月末現在、福岡県公安委員会の認定を受けて福岡市内に営業所がある運転代行業者は67社です（福岡県警察の認定業者一覧より）。区ごとの業者は代行NOWの福岡市の運転代行一覧で見られます。</p></details><details class="dn-faq"><summary>福岡の代行（運転代行）の料金相場はいくらですか？</summary><p>2026年9月29日時点の自社調べでは、福岡市・那珂川市の運転代行の総額は、1kmで750円〜2,000円、5kmで1,500円〜3,200円、10kmで2,900円〜4,700円でした。同じ距離でも業者によって2倍以上違うことがあるため、初乗りだけでなく乗る距離の総額で比べるのがおすすめです。各社の最新料金は直接ご確認ください。</p></details><details class="dn-faq"><summary>代行を呼ぶときに伝えることは？</summary><p>今いる場所（お店の名前や近くの目印）、帰り先、車の種類、乗る人数を伝えるとスムーズです。代行NOWの一覧から業者を選んで電話するか、地図から呼べます。</p></details>
+    </section>
     <section class="dn-about" id="dnabout">
     <h2 class="dn-about__h">代行NOW（代行ナウ）とは</h2>
     <p class="dn-about__lead">代行NOW（読み：だいこうなう／表記ゆれ：代行ナウ）は、福岡市および近郊で運転代行を地図から呼べる配車マッチングアプリです。</p>
@@ -373,7 +476,7 @@ textarea,input[type=text],input[type=number],input[type=tel],select{width:100%;b
     <!-- バトル掲示板（上バーから開く） -->
     <div id="battle" style="display:none"></div>
 
-    <h1 style="margin:18px 12px 24px;font-size:11.5px;font-weight:800;line-height:1.5;color:#9a9aa6">代行NOW（だいこうなう）公式｜福岡市・福岡市近郊の運転代行を呼べるアプリ｜運営：合同会社中尊社</h1>
+    <h1 style="margin:18px 12px 24px;font-size:11.5px;font-weight:800;line-height:1.5;color:#9a9aa6">福岡の代行・運転代行を探して呼べる｜代行NOW（だいこうなう）公式｜運営：合同会社中尊社</h1>
   </main>
 
   <nav class="botbar" id="botbar">
