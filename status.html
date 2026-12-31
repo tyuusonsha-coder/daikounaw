@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>空車・受付の切り替え｜代行NOW 業者用</title>
+<title>業者ログイン・空車の切り替え｜代行NOW 業者用</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#0B1220;color:#E8EEF7;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;padding:20px 16px 40px;max-width:520px;margin:0 auto}
@@ -23,17 +23,10 @@ select,input{width:100%;font-size:16px;padding:13px;border-radius:12px;border:1p
 </style>
 </head>
 <body>
-<h1>空車・受付の切り替え</h1>
-<div class="sub">代行NOWに掲載している業者さま専用のページです。押すとすぐ、代行NOWの業者一覧の表示が変わります。</div>
+<h1 id="ttl">業者ログイン</h1>
+<div class="sub" id="sub">代行NOWに掲載している業者さま専用のページです。</div>
 
-<div id="login" class="card">
-  <label>業者名</label>
-  <select id="co"><option value="">読み込み中…</option></select>
-  <label>登録した電話番号</label>
-  <input id="tel" type="tel" inputmode="tel" placeholder="例：092-000-0000">
-  <button class="btn go" onclick="enter()">開く</button>
-  <div id="lmsg" class="msg"></div>
-</div>
+<div id="login" class="card">読み込み中…</div>
 
 <div id="panel" class="hide">
   <div class="card">
@@ -55,10 +48,11 @@ select,input{width:100%;font-size:16px;padding:13px;border-radius:12px;border:1p
   </div>
   <a href="jutyu.html" class="btn go" style="text-align:center;text-decoration:none">📋 お客様の配車を受ける</a>
   <div class="sub" style="margin:6px 0 0">お客様が代行NOWから呼んだ依頼が届きます。先に押した業者が受注できます。</div>
-  <div class="sub" style="margin-top:14px">このページをホーム画面に追加しておくと、次から業者名と電話番号の入力がいりません。<br>
-  <a href="https://daikounaw.com/" style="color:#00e5ff">代行NOWの一覧を見る ›</a></div>
+  <div class="sub" style="margin-top:14px">この端末は次からログインしたままです。ホーム画面に追加しておくとすぐ開けます。<br>
+  <a href="https://daikounaw.com/" style="color:#00e5ff">代行NOWの一覧を見る ›</a>　<a href="#" onclick="logout();return false" style="color:#8FA3BF">ログアウト（別の業者で入る）</a></div>
 </div>
 
+<script src="/gyosha-login.js"></script>
 <script>
 var SB="https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZm1jcHdzdHViZ2V6ZWJtc3R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1ODU3MTksImV4cCI6MjA5NDE2MTcxOX0.GF5QPVI4AUCfIqdmApplwOAEDBoESZTfadi-hbOb7Gs";
@@ -69,31 +63,24 @@ function dg(s){return String(s||"").replace(/[^0-9]/g,"")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
-async function load(){
-  try{
-    var r=await fetch(SB+"companies?select=*&order=name.asc",{headers:H});
-    cos=await r.json(); if(!Array.isArray(cos))cos=[];
-  }catch(e){cos=[]}
-  var o='<option value="">選んでください</option>';
-  cos.forEach(function(c){o+='<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'});
-  $("co").innerHTML=o;
-  var q=new URLSearchParams(location.search).get("id")||ls("st_id");
-  if(q)$("co").value=q;
-  var t=ls("st_tel"); if(t)$("tel").value=t;
-  if(q&&t)enter(true);
-}
-function enter(auto){
-  var id=$("co").value, t=dg($("tel").value);
-  var c=cos.filter(function(x){return String(x.id)===id})[0];
-  if(!c){if(!auto)$("lmsg").textContent="業者名を選んでください。";return}
-  if(!t||dg(c.phone).slice(-8)!==t.slice(-8)){
-    if(!auto)$("lmsg").innerHTML="電話番号が登録内容と合いません。<br>分からない場合は、代行なう（中）にLINEでご連絡ください。";
-    return;
-  }
-  me=c; ls("st_id",id); ls("st_tel",$("tel").value);
+function opened(c){
+  me=c;
+  var nx=new URLSearchParams(location.search).get("next");
+  if(nx==="jutyu"){location.replace("jutyu.html");return}
   $("login").className="hide"; $("panel").className="";
+  $("ttl").textContent="空車・受付の切り替え";
+  $("sub").textContent="押すとすぐ、代行NOWの業者一覧の表示が変わります。";
   paint();
 }
+async function load(){
+  var c=await GyoshaLogin.current();
+  if(c){opened(c);return}
+  GyoshaLogin.form($("login"),async function(){
+    var full=await GyoshaLogin.current();
+    if(full)opened(full); else $("login").innerHTML="開けませんでした。もう一度お試しください。";
+  });
+}
+function logout(){GyoshaLogin.logout();me=null;$("panel").className="hide";$("login").className="card";$("ttl").textContent="業者ログイン";load()}
 function liveMin(c){if(!c.appeal_until)return 0;var m=Math.ceil((new Date(c.appeal_until).getTime()-Date.now())/60000);return m>0?m:0}
 function paint(){
   $("cname").textContent=me.name;

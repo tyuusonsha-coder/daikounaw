@@ -1,3 +1,6 @@
+# 業者ログイン（2026-12-31）：覚えやすい入口
+/login /status.html 301
+/gyosha /status.html 301
 # 依頼の守り（2026-12）：古い受注画面と古い呼び出し画面は、新しい画面へ転送する
 /uketsuke.html /jutyu.html 301!
 /board.html /jutyu.html 301!

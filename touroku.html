@@ -60,6 +60,7 @@ input::placeholder,textarea::placeholder{color:#59708F}
 </div>
 
 <div class="wrap" id="app">
+  <a href="/login" style="display:block;text-align:center;text-decoration:none;background:#142338;border:1px solid #00e5ff;color:#00e5ff;border-radius:14px;padding:13px;font-size:15px;font-weight:800;margin-bottom:18px">登録済みの方：🔑 業者ログイン（電話番号だけ）›</a>
   <div class="pts">
     <div class="pt"><div class="n">01</div><div>
       <div class="t">先着30社は1年間無料</div>
@@ -136,6 +137,8 @@ $('go').onclick=async function(){
     if (!r.ok) throw new Error();
     $('app').innerHTML='<div class="done"><h2>登録が完了しました</h2>'+
       '<p>代行NOWの業者一覧と、代行なうの呼べる掲示板に掲載されました。<br>先着30社は登録から1年間無料です。<br>内容の修正は 050-1724-3179 またはLINEでご連絡ください。</p>'+
+      '<p style="margin-top:14px"><b>業者ログイン</b>は、いま入れた電話番号だけで入れます。<br>空車の切り替えや、お客様の配車の受注ができます。</p>'+
+      '<a class="back" href="/login" style="background:#00e5ff;color:#041018;padding:14px 22px;border-radius:12px;font-size:15px">🔑 業者ログインへ進む</a><br><br>'+
       '<a class="back" href="/">代行NOWのトップで確認する</a></div>';
   }catch(e){
     btn.disabled=false; btn.textContent='この内容で申し込む';

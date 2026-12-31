@@ -104,6 +104,7 @@ button.b:disabled{background:var(--surface-2);color:var(--muted);transform:none}
 <div class="toast" id="toast"></div>
 
 <script src="/ordkey.js"></script>
+<script src="/gyosha-login.js"></script>
 <script>
 var SB = "https://kjfmcpwstubgezebmstt.supabase.co/rest/v1/";
 var RPC = SB + "rpc/";
@@ -310,24 +311,19 @@ $('toggle').onclick=async function(){
   }catch(e){ toast('状態を保存できませんでした','err'); }
 };
 
-/* ===== 業者の確認（status.html と同じ：業者名＋登録電話番号） ===== */
+/* ===== 業者の確認（status.html と同じ：登録した電話番号だけでログイン） ===== */
+var started=false;
 async function boot(){
-  var id=lsGet("st_id"), tel=dg(lsGet("st_tel"));
-  var ok=false;
-  if(id&&tel){
-    try{
-      var r=await fetch(SB+'companies?id=eq.'+encodeURIComponent(id)+'&select=id,name,phone',{headers:H});
-      var d=await r.json();
-      ok=!!(d&&d[0]&&dg(d[0].phone).slice(-8)===tel.slice(-8));
-    }catch(e){}
-  }
-  if(!ok){
-    $('app').innerHTML='<div class="empty"><h2>最初に業者の確認をします</h2><p>「空車・受付の切り替え」ページで、業者名と登録した電話番号を入れて開いてください。そのあと、このページに戻ってきてください。</p>'+
-      '<p><a href="status.html" style="color:#FFB020;font-weight:800">業者の確認へ進む ›</a></p></div>';
+  var c=await GyoshaLogin.current();
+  if(!c){
+    $('metaText').textContent='ログインすると依頼が届きます';
+    $('app').innerHTML='<div style="max-width:520px;margin:18px auto;padding:0 14px"><div id="gl" style="background:#142338;border:1px solid #22385A;border-radius:16px;padding:16px"></div></div>';
+    GyoshaLogin.form($('gl'), function(){ boot(); });
     return;
   }
-  COMPANY_ID=id;
-  OrdKey.use(COMPANY_ID, tel);
+  if(started) return; started=true;
+  COMPANY_ID=String(c.id);
+  OrdKey.use(COMPANY_ID, lsGet("st_tel"));
   loadCompany();
   load();
   setInterval(load, 5000);
