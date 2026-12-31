@@ -80,7 +80,7 @@ async function load(){
     if(full)opened(full); else $("login").innerHTML="開けませんでした。もう一度お試しください。";
   });
 }
-function logout(){GyoshaLogin.logout();me=null;$("panel").className="hide";$("login").className="card";$("ttl").textContent="業者ログイン";load()}
+function logout(){GyoshaLogin.logout();me=null;$("panel").className="hide";$("login").className="card";$("ttl").textContent="業者ログイン";$("sub").textContent="代行NOWに掲載している業者さま専用のページです。";load()}
 function liveMin(c){if(!c.appeal_until)return 0;var m=Math.ceil((new Date(c.appeal_until).getTime()-Date.now())/60000);return m>0?m:0}
 function paint(){
   $("cname").textContent=me.name;
