@@ -46,7 +46,7 @@ const ul = (L) => `<ul class="wl">${L.map((r) => {
   const nm = has(r.nintei) ? `<a href="gyosha-${r.nintei}.html">${esc(r.name)}</a>` : esc(r.name);
   const tag = r.nintei === OWN ? ' <span class="own">運営会社</span>' : "";
   const I = INFO[r.nintei];
-  if (I) return `<li class="reg">${nm}${tag}<span>第${r.nintei}号</span><span>営業：${esc(I.hours)}</span>${I.fare ? `<span>料金：${esc(I.fare)}</span>` : ""}<span>電話：<a class="t" href="tel:${I.tel}" data-co="${I.company_id}">${I.tel}</a></span></li>`;
+  if (I) return `<li class="reg">${nm}${tag}<span>第${r.nintei}号</span>${I.hours ? `<span>営業：${esc(I.hours)}</span>` : ""}${I.fare ? `<span>料金：${esc(I.fare)}</span>` : ""}<span>電話：<a class="t" href="tel:${I.tel}" data-co="${I.company_id}">${I.tel}</a></span></li>`;
   return `<li>${nm}${tag}<span>第${r.nintei}号</span></li>`;
 }).join("")}</ul>`;
 const itemList = (name, url, L) => ({
