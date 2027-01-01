@@ -70,7 +70,7 @@ def page(o):
     if L or num == OWN:
         title = "%s｜%sの運転代行 料金・電話番号｜代行NOW" % (name, city)
     elif R:
-        title = "%s｜%sの運転代行 %s電話番号・営業時間｜代行NOW" % (name, city, "料金・" if R["fare"] else "")
+        title = "%s｜%sの運転代行 %s電話番号%s｜代行NOW" % (name, city, "料金・" if R["fare"] else "", "・営業時間" if R["hours"] else "")
     else:
         title = "%s｜%sの運転代行（認定 第%s号）｜代行NOW" % (name, city, num)
     desc = ("%sは%sに営業所がある運転代行業者です（福岡県公安委員会認定 第%s号）。"
@@ -78,7 +78,7 @@ def page(o):
     if L:
         desc = desc.replace("電話番号・場所の調べ方と、", "電話番号・料金・営業時間と、")
     elif R:
-        desc = desc.replace("電話番号・場所の調べ方と、", "電話番号・営業時間%sと、" % ("・料金" if R["fare"] else ""))
+        desc = desc.replace("電話番号・場所の調べ方と、", "電話番号%s%sと、" % ("・営業時間" if R["hours"] else "", "・料金" if R["fare"] else ""))
     same = [n for n in by_page[o["page"]] if n != num]
     same_html = "".join('<a href="gyosha-%s.html">%s</a>' % (n, e(ops[n]["name"])) for n in same)
     crumb_ld = ('{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":['
@@ -188,10 +188,12 @@ def reg_rows(R):
     if not R:
         return ""
     e = html.escape
-    return ('<tr><th>電話番号</th><td data-reg="tel"><a href="tel:%s" data-co="%s" style="color:inherit">%s</a>（代行NOWに登録）</td></tr>\n'
+    # company_id が空の業者は代行NOWに未登録で、業者の方から連絡をもらって電話番号だけ載せている
+    return ('<tr><th>電話番号</th><td data-reg="tel"><a href="tel:%s" data-co="%s" style="color:inherit">%s</a>%s</td></tr>\n'
             '<tr><th>営業時間</th><td data-reg="hours">%s</td></tr>\n'
             '<tr><th>料金</th><td data-reg="fare">%s</td></tr>') % (
-        R["tel"], R["company_id"], R["tel"], e(R["hours"]), e(R["fare"] or "未掲載（業者へご確認ください）"))
+        R["tel"], R["company_id"], R["tel"], "（代行NOWに登録）" if R["company_id"] else "（業者の方からのご連絡で掲載）",
+        e(R["hours"] or "未掲載（業者へご確認ください）"), e(R["fare"] or "未掲載（業者へご確認ください）"))
 
 
 def listed_rows(L):

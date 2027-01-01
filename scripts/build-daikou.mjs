@@ -161,8 +161,8 @@ const card = (r) => {
   const R = REG[r.nintei];
   if (R) {
     return `<div class="co"><div class="nm">${esc(r.name)}</div>
-<div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号｜営業 ${esc(R.hours)}</div>
-<div class="acts"><a class="tel" href="tel:${R.tel}" data-co="${R.company_id}">電話する</a><a href="gyosha-${r.nintei}.html">電話番号・営業時間</a></div></div>`;
+<div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号${R.hours ? `｜営業 ${esc(R.hours)}` : ""}</div>
+<div class="acts"><a class="tel" href="tel:${R.tel}" data-co="${R.company_id}">電話する</a><a href="gyosha-${r.nintei}.html">${R.hours ? "電話番号・営業時間" : "くわしく"}</a></div></div>`;
   }
   return `<div class="co"><div class="nm">${esc(r.name)}</div>
 <div class="sub">${esc(r.area)}｜認定番号 第${r.nintei}号</div>
