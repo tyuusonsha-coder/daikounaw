@@ -111,7 +111,8 @@ const ld = (o) => `<script type="application/ld+json">\n${JSON.stringify(o)}\n</
 const crumbs = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: u })) });
 
-function page({ file, title, desc, lds, body, back = ["nowpage.html", "← ナウページ"], brand = "ナウ<span>ページ</span>　運転代行の電話帳" }) {
+// noindex: 中身がほぼ同じ募集ページ（協力ナウの都道府県・市町村）は検索に出さない（Googleが重複と判断するため）
+function page({ file, title, desc, lds, body, back = ["nowpage.html", "← ナウページ"], brand = "ナウ<span>ページ</span>　運転代行の電話帳", noindex = false }) {
   const url = "https://daikounaw.com/" + file;
   const html = `<!DOCTYPE html>
 <html lang="ja">
@@ -120,7 +121,7 @@ function page({ file, title, desc, lds, body, back = ["nowpage.html", "← ナ�
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#0a0a0e">
+${noindex ? '<meta name="robots" content="noindex,follow">\n' : ""}<meta name="theme-color" content="#0a0a0e">
 <meta property="og:site_name" content="代行NOW">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -419,7 +420,7 @@ ${FCFOOT}` });
 PREFS.forEach(([sl, nm], i) => {
   const file = `${KYO}-${sl}.html`;
   const near = NEAR.has(sl);
-  page({ file, ...FBR,
+  page({ file, ...FBR, noindex: sl !== "fukuoka",
     title: `${nm}の運転代行の協力会社を募集｜依頼の回し合い｜協力ナウ`,
     desc: `${nm}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。代行なうから回す依頼の紹介料は売上の10%、回した依頼は依頼元の料金で走ります。代行NOWへの掲載は先着30社が1年間無料。`,
     lds: [crumbs([["協力ナウ", "https://daikounaw.com/" + fcHub], [nm, "https://daikounaw.com/" + file]])],
@@ -433,7 +434,7 @@ ${FCFOOT}` });
 for (const a of AREAS) {
   const file = `${KYO}-fukuoka-${a.slug}.html`;
   const nm = short(a.name), n = a.list.length;
-  page({ file, ...FBR,
+  page({ file, ...FBR, noindex: true,
     title: `${a.name}の運転代行の協力会社を募集｜依頼の回し合い｜協力ナウ`,
     desc: `${a.name}の運転代行業者さんへ。受けきれない依頼を回し合う協力会社を募集しています。代行なうから回す依頼の紹介料は売上の10%。${a.name}に営業所がある認定業者は${n}社（${ASOF}現在）。`,
     lds: [crumbs([["協力ナウ", "https://daikounaw.com/" + fcHub], ["福岡県", `https://daikounaw.com/${KYO}-fukuoka.html`], [a.name, "https://daikounaw.com/" + file]])],
@@ -471,7 +472,7 @@ for (const f of fs.readdirSync(ROOT)) if (/^kyouryoku.*\.html$/.test(f) && !keep
 // サイトマップ
 const smPath = path.join(ROOT, "sitemap.xml");
 let sm = fs.readFileSync(smPath, "utf8").replace(/\s*<!-- denwacho -->[\s\S]*?<!-- \/denwacho -->/, "");
-const add = "\n  <!-- denwacho -->\n" + [...keep, ...keepK, ...keepF].map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${f === hubFile || f === kHub || f === fcHub ? "0.9" : "0.6"}</priority>\n  </url>`).join("\n") + "\n  <!-- /denwacho -->\n";
+const add = "\n  <!-- denwacho -->\n" + [...keep, ...keepK, fcHub, `${KYO}-fukuoka.html`].map((f) => `  <url>\n    <loc>https://daikounaw.com/${f}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${f === hubFile || f === kHub || f === fcHub ? "0.9" : "0.6"}</priority>\n  </url>`).join("\n") + "\n  <!-- /denwacho -->\n";
 sm = sm.replace(/\s*<\/urlset>\s*$/, add + "</urlset>\n");
 fs.writeFileSync(smPath, sm);
 console.log(`${rows.length}社 / ${AREAS.length}地域 / ${ASOF}` + (extra ? ` / ローマ字未設定 ${extra}地域` : ""));
